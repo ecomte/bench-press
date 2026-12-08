@@ -110,10 +110,12 @@ def version_html():
     return ver + "Copyright &copy; 2026 E Comte"
 
 
-def page_html(d, live=False, recaps=None):
+def page_html(d, live=False, recaps=None, cards=None):
     """live=True: the hosted copy, which loads ../benchpress.js and gets a Refresh button.
     recaps: recap.page_blob() for the week recap buttons. It's kept apart from the page data because
-    the Refresh button replaces that with a live build, and recaps only come from the Python build."""
+    the Refresh button replaces that with a live build, and recaps only come from the Python build.
+    cards: {"cards": {pid: card}} from playercard.py for the player pop-up, embedded in the local page only (kept apart
+    for the same reason); hosted pages load data/cards/<pid>.json from the site instead."""
     with open(os.path.join(ROOT, "config", "lineups_template.html")) as f:
         tpl = f.read()
     blob = json.dumps(d).replace("</", "<\\/")
@@ -124,6 +126,8 @@ def page_html(d, live=False, recaps=None):
     tpl = tpl.replace("<!--__VERSION__-->", version_html())
     if recaps and recaps.get("weeks"):
         tpl = tpl.replace("/*__RECAPS__*/null", json.dumps(recaps, separators=(",", ":")).replace("</", "<\\/"))
+    if cards:
+        tpl = tpl.replace("/*__PCARDS__*/null", json.dumps(cards, separators=(",", ":")).replace("</", "<\\/"))
     return tpl.replace("/*__DATA__*/null", blob)
 
 
