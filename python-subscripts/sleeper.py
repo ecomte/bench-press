@@ -144,9 +144,11 @@ def week_stats(season, week, final=True, max_age_hours=6):
     return get(url, "stats_%s_w%02d_idp.json" % (season, week), max_age_hours=None if final else max_age_hours) or []
 
 
-def week_projections(season, week):
+def week_projections(season, week, max_age_hours=1):
+    """Sleeper's projections for a week. A finished week's never change, so the player cards keep them
+    for good (max_age_hours=None)."""
     url = "%s/projections/nfl/%s/%s?season_type=regular&%s" % (APP, season, week, _pos_query())
-    return get(url, "proj_%s_w%02d_idp.json" % (season, week), max_age_hours=1) or []
+    return get(url, "proj_%s_w%02d_idp.json" % (season, week), max_age_hours=max_age_hours) or []
 
 
 def schedule(season):

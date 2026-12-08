@@ -202,6 +202,57 @@ dialog.recap::backdrop{background:rgba(5,8,14,.72)}
 .chart .tt[hidden]{display:none}
 .rc .legend{margin:0}
 .tip a{color:var(--accent);font-weight:600}
+/* collapsible alert notes (BP-41) */
+details.anotes>summary{list-style:none;cursor:pointer}
+details.anotes>summary::-webkit-details-marker{display:none}
+details.anotes>summary .sect{margin:0}
+details.anotes>summary .sect>span:first-child::before{content:"▸";display:inline-block;width:1.1em;transition:transform .15s}
+details.anotes[open]>summary .sect>span:first-child::before{transform:rotate(90deg)}
+details.anotes[open]>summary{margin-bottom:10px}
+details.anotes .fixn{color:var(--bad)}
+details.anotes[data-k=notesOpen] .cn{color:var(--info)}
+/* player pop-up (BP-41): tap a player row on the lineup page */
+#panel .prow[data-pid]{cursor:pointer}
+#panel .prow[data-pid]:hover{background-color:rgba(255,255,255,.03)}
+#panel .prow[data-pid]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pc .who{display:flex;gap:12px;align-items:center;min-width:0}
+.pc .who .av{width:54px;height:54px;font-size:16px;flex:none}
+.pc .verdict{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:12px;padding:10px 14px}
+.pc .verdict .call{font:800 28px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.pc .verdict .why{font-size:13px;color:var(--muted)}
+.pc .verdict.start{border-left-color:var(--good)} .pc .verdict.start .call{color:var(--good)}
+.pc .verdict.sit{border-left-color:var(--bad)} .pc .verdict.sit .call{color:var(--bad)}
+.pc .verdict.out .call{color:var(--dim)}
+.chart .lg i.proj{border-top:2px dashed var(--muted)}
+.chart .lg b.dnp{color:var(--call)} .chart .lg b.st{color:var(--good)} .chart .lg b.bn{color:var(--bad)}
+.tlogo{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin:0 4px 0 2px}
+.tlogo.big{width:28px;height:28px;vertical-align:-2px;margin:0 0 0 10px}
+.fire{font-size:.8em;vertical-align:2px}
+.prank{display:inline-block;font:700 10px/16px var(--mono);padding:0 5px;border-radius:4px;margin-left:6px;vertical-align:2px;background:rgba(242,163,58,.16);color:var(--accent);letter-spacing:.02em}
+.prank.rQB{color:var(--qb)} .prank.rRB{color:var(--rb)} .prank.rWR{color:var(--wr)} .prank.rTE{color:var(--te)} .prank.rK{color:var(--k)} .prank.rDEF{color:var(--def)}
+.prank.rDL{color:var(--dl)} .prank.rLB{color:#c4a7ff} .prank.rDB{color:#ff7ac8}  /* rank text in Sleeper's position colors, on the orange tag */
+.prank.big{font-size:13px;line-height:20px;padding:0 7px;border-radius:5px;margin-left:8px;vertical-align:6px}
+.chart .lg b.top5{color:var(--accent)}
+.pc .seasons{display:flex;gap:6px;flex-wrap:wrap}
+.pc .pstat th,.pc .pstat td{padding:5px 4px;white-space:nowrap} .pc .pstat th{font-size:10px;letter-spacing:.02em} .pc .pstat td.n{font-size:12px} .pc .pstat tr:first-child+tr td{color:var(--text,inherit);font-weight:700}
+.pc table.pstat tr td.best{color:var(--accent)} .pc .pstat{table-layout:auto} .pc .card:has(.pstat){overflow-x:auto}
+.pc .pvp{font-size:13px;color:var(--muted);margin-top:-6px;padding:0 4px}
+.pc .pvp .lv{font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+.pc .pvp b.up{color:var(--good)} .pc .pvp b.down{color:var(--bad)}
+.pc .pvp.good .lv{color:var(--good)} .pc .pvp.bad .lv{color:var(--bad)} .pc .pvp.info .lv{color:var(--info)} .pc .pvp.boom .lv{color:var(--warn)} .pc .pvp.steady .lv{color:var(--return)}
+.pc .seasons .chip b{color:var(--accent);font-weight:600}
+.pc .splits{width:100%;border-collapse:collapse;font-size:13px}
+.pc .splits th{padding:6px 10px;border-bottom:1px solid var(--line);font:600 11px var(--mono);color:var(--muted);text-align:right;text-transform:uppercase;letter-spacing:.06em}
+.pc .splits th:first-child{text-align:left}
+.pc .splits td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
+.pc .splits td:first-child{text-align:left;font-family:var(--body)}
+.pc .splits tr:last-child td{border-bottom:0}
+.pc .splits tr.now td{color:var(--accent);font-weight:700}
+.pc .splits small{color:var(--muted);font-weight:400}
+.pc .splits tr.now small{color:inherit;opacity:.75}
+.chart .lg{flex-wrap:wrap;row-gap:2px}
+.chart .lg b{font-weight:600;margin-right:6px;white-space:nowrap}
+@media (max-width:520px){.pc .splits td,.pc .splits th{padding:6px 7px}.pc .splits td:first-child{white-space:normal}.pc .who .av{width:44px;height:44px}}
 @media (max-width:520px){
   h1{font-size:42px}
   .prow{grid-template-columns:38px 34px minmax(0,1fr) auto;gap:9px;padding:10px 12px}
@@ -239,6 +290,7 @@ dialog.recap::backdrop{background:rgba(5,8,14,.72)}
   </section>
   <footer id="foot"></footer>
   <dialog class="recap" id="recap" aria-label="Week recap" tabindex="-1"></dialog>
+  <dialog class="recap" id="pcard" aria-label="Player details" tabindex="-1"></dialog>
   <div class="ver"><!--__VERSION__--></div>
 </div>
 <!--__LIVE__-->
@@ -247,6 +299,9 @@ let DATA = /*__DATA__*/null;
 // Week recaps from the Python build (data/recaps/): {season, weeks: {week: {league id: recap}}, trend: {league id: [...]}}.
 // Kept apart from DATA, which the Refresh button replaces with a live build that has no recaps.
 const RECAPS = /*__RECAPS__*/null;
+// Player cards for the player pop-up, embedded in the local page only: {cards: {pid: card}} (playercard.py).
+// Hosted pages load data/cards/<pid>.json instead.
+const PCARDS = /*__PCARDS__*/null;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {
@@ -255,8 +310,11 @@ const store = {
 };
 let tab = store.get("tab", DATA.leagues[0] && DATA.leagues[0].id);
 if (!DATA.leagues.some(l => l.id === tab)) tab = DATA.leagues[0] && DATA.leagues[0].id;
+// lineup views. "Sleeper proj only" was dropped (BP-41): Bench Press now follows Sleeper's projections closely, so it
+// picked nearly the same lineup as Recommended. A device that last used it opens on Recommended.
+const MODES = [["rec", "Recommended"], ["cur", "Current in Sleeper"]];
 let mode = store.get("mode", "rec");
-const MODES = [["rec", "Recommended"], ["sleeper", "Sleeper proj only"], ["cur", "Current in Sleeper"]];
+if (!MODES.some(m => m[0] === mode)) mode = "rec";
 
 function initials(n) { return n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(); }
 function avatar(p) {
@@ -328,9 +386,9 @@ function row(slot, label, p, opts) {
   if (opts.subFor) asLine = '<div class="as">⇄ Auto-sub for ' + esc(opts.subFor) + '</div>';
   const gameTag = p.game_state === "final" ? '<span class="gs final">FINAL</span>' : p.game_state === "live" ? '<span class="gs live">LIVE</span>' : "";
   const avg = p.avg != null ? "avg " + p.avg + " · L3 " + p.last3 : "no games yet";
-  return '<div class="' + cls.join(" ") + '">' +
+  return '<div class="' + cls.join(" ") + '" data-pid="' + esc(p.id) + '" role="button" tabindex="0" aria-label="' + esc(p.name) + ' details">' +
     '<div class="slot ' + esc(slot) + '">' + esc(label) + '</div>' + avatar(p) +
-    '<div class="who"><div class="nm">' + esc(p.name) + injTag(p) + '</div>' +
+    '<div class="who"><div class="nm">' + esc(p.name) + (isHot(p) ? ' <span title="On a good run">🔥</span>' : '') + rankTag(p) + injTag(p) + '</div>' +
     '<div class="ln"><b>' + esc(p.pos) + ' · ' + esc(p.team || "FA") + '</b>  ' + esc(game) + '  ·  ' + esc(avg) + '</div>' +
     (opts.replaces ? '<div class="rp">↑ in for ' + esc(opts.replaces) + '</div>' : "") + asLine +
     (p.notes && p.notes.length ? '<div class="nt">' + p.notes.map(noteHtml).join(" · ") + '</div>' : "") +
@@ -443,15 +501,20 @@ function render() {
         '<span class="' + (fav ? "down" : "dim") + '">' + them + '%</span></div>';
     })() : '') +
     '<div class="note">' + (o && o.subs_in && o.subs_in.length ? '<span style="color:var(--call)">⇄ ' + esc(o.team) + ' total counts auto-sub ' + o.subs_in.map(esc).join(", ") + '.</span> ' : '') +
-    (over ? 'Final scores: green won, red lost. ' : started ? 'Green totals are real points so far; "proj" adds projections for players yet to play and for what\'s left of games in progress. ' : '') + 'Recommended ' + L.proj_rec.toFixed(1) + ' (adj) · Sleeper-only best ' + L.proj_rec_sleeper.toFixed(1) +
-    ' · Your current lineup ' + L.proj_cur.toFixed(1) + ' (Sleeper proj)</div></div>';
+    (over ? 'Final scores: green won, red lost. ' : started ? 'Green totals are real points so far; "proj" adds projections for players yet to play and for what\'s left of games in progress. ' : '') + 'Recommended ' + L.proj_rec.toFixed(1) + ' (adj) · Your current lineup ' + L.proj_cur.toFixed(1) + ' (Sleeper proj)</div></div>';
   h += '<div class="seg" role="group">' + MODES.map(m => '<button data-m="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '">' + m[1] + '</button>').join("") + '</div>';
   if (L.alerts.length) {
     const lv = {bad: "Fix", change: "Swap", warn: "Watch", return: "Return watch", wire: "Waivers", call: "Your call", info: "Note"};
     const order = {bad: 0, change: 1, warn: 2, return: 3, wire: 4, call: 5, info: 6};
-    h += '<ul class="alerts">' + L.alerts.slice().sort((a, b) => order[a.level] - order[b.level])
-      .map(a => '<li class="' + a.level + '"><span class="lv">' + lv[a.level] + '</span>' + esc(a.text) +
-        (bubbles(a) ? '<span class="adot" title="Counts toward the red bubble on the league button" aria-hidden="true"></span>' : '') + '</li>').join("") + '</ul>';
+    // two collapsible lists (BP-41): "Needs Attention" (open by default, red-dot count) and blue "Notes" (closed by default); the page remembers each
+    const li = a => '<li class="' + a.level + '"><span class="lv">' + lv[a.level] + '</span>' + esc(a.text) +
+      (bubbles(a) ? '<span class="adot" title="Counts toward the red bubble on the league button" aria-hidden="true"></span>' : '') + '</li>';
+    const att = L.alerts.filter(a => a.level !== "info").sort((a, b) => order[a.level] - order[b.level]), notes = L.alerts.filter(a => a.level === "info");
+    const nFix = att.filter(bubbles).length;
+    const box = (key, def, title, right, list) => '<details class="anotes" data-k="' + key + '"' + (store.get(key, def) === "1" ? " open" : "") + '><summary><span class="sect"><span>' + title + ' · <span class="cn">' + list.length + '</span></span>' +
+      right + '</span></summary><ul class="alerts">' + list.map(li).join("") + '</ul></details>';
+    if (att.length) h += box("attnOpen", store.get("alertsOpen", "1"), "Needs Attention", nFix ? '<span class="fixn">' + nFix + ' to fix</span>' : '<span></span>', att);
+    if (notes.length) h += box("notesOpen", "0", "Notes", '<span></span>', notes);
   } else {
     h += '<ul class="alerts"><li class="info"><span class="lv" style="color:var(--good)">All set</span>Your Sleeper lineup already matches the recommendation.</li></ul>';
   }
@@ -501,8 +564,14 @@ function render() {
     'Orange rows are changes from your current Sleeper lineup. <span style="color:var(--good)">Green numbers</span> are real points from games already played (FINAL) or in progress (LIVE), with the projection underneath. Those players are locked, so they\'re never moved. ' +
     'Auto-subs: Sleeper doesn\'t flag them for outside apps. After a starter\'s game, Sleeper swaps the auto-sub into the lineup, and from then on the sub simply shows up here as a regular starter in that slot, with the points counted.</p>';
   $("#panel").innerHTML = h;
+  document.querySelectorAll("#panel details.anotes").forEach(d => d.addEventListener("toggle", () => store.set(d.dataset.k, d.open ? "1" : "0")));
   document.querySelectorAll("#panel .seg button").forEach(b => b.onclick = () => { mode = b.dataset.m; store.set("mode", mode); render(); });
   document.querySelectorAll(".rbtns button").forEach(b => b.onclick = () => openRecap(+b.dataset.rw, L.id));
+  // tap (or Enter on) a player row for the player pop-up
+  document.querySelectorAll("#panel .prow[data-pid]").forEach(el => {
+    el.onclick = () => openPlayer(el.dataset.pid, L.id);
+    el.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPlayer(el.dataset.pid, L.id); } };
+  });
   $("#foot").textContent = "Read-only: Sleeper's API can't change lineups, so make swaps in the app" +
     (window.BenchPress ? " and refresh Bench Press to view updated lineups." : ". Re-run python3 benchpress.py to refresh.");
 }
@@ -729,6 +798,355 @@ function drawRecap() {
 }
 // a tap on the dimmed backdrop (outside the recap) closes it
 document.addEventListener("click", ev => { const d = $("#recap"); if (d && ev.target === d) closeRecap(); });
+
+// ---- Player pop-up (BP-41) ------------------------------------------------------------------------
+// Tap a player row. The live parts (this week's projection, matchup, notes, start or sit) come from DATA, so they
+// follow Refresh and the week buttons. The weekly chart, defense splits and past seasons come from his player card
+// (playercard.py): stat lines that the league's own scoring turns into points, so one card works in every league.
+// The local page embeds its players' cards (PCARDS); hosted pages, live/?u= ones included, load data/cards/<pid>.json.
+let playerAt = null;
+const cardCache = {};
+async function loadCard(pid) {
+  if (PCARDS && PCARDS.cards && pid in PCARDS.cards) return PCARDS.cards[pid];
+  if (pid in cardCache) return cardCache[pid];
+  if (location.protocol === "file:") return null;
+  try {
+    const r = await fetch(new URL("../data/cards/" + encodeURIComponent(pid) + ".json", location.href));
+    cardCache[pid] = r.ok ? await r.json() : null;
+  } catch (e) { cardCache[pid] = null; }
+  return cardCache[pid];
+}
+// fantasy points for a stat line (or a total of stat lines) in a league's scoring, same as analysis.score()
+function scoreStats(stats, ss) {
+  let t = 0;
+  for (const k in stats || {}) { const w = ss[k], v = stats[k]; if (w && typeof v === "number") t += v * w; }
+  return Math.round(t * 100) / 100;
+}
+// on a good run: the week recap's hot rule (10+ a game over his last 3, 25% and 3 points over his season average)
+// season rank at his position on total points ("RB4"), from the build (half PPR; default IDP scoring for defenders)
+function rankTag(p, big) {
+  if (!p || !p.prk) return "";
+  return '<span class="prank r' + esc(p.pos) + (big ? ' big' : '') + '" title="' + esc(ord(p.prk)) + '-best ' + esc(p.pos) + ' in total points this season (half PPR' +
+    (["DL", "LB", "DB"].includes(p.pos) ? ', standard IDP scoring' : '') + ')">' + esc(p.pos) + p.prk + '</span>';
+}
+function isHot(p) {
+  return !!p && p.gp >= 4 && p.avg != null && p.last3 != null && p.last3 >= 10 && p.last3 >= 1.25 * p.avg && p.last3 - p.avg >= 3;
+}
+function teamLogo(t, cls) {
+  return t ? '<img class="' + (cls || "tlogo") + '" alt="' + esc(t) + '" title="' + esc(t) + '" src="https://sleepercdn.com/images/team_logos/nfl/' + esc(String(t).toLowerCase()) + '.png" onerror="this.remove()">' : "";
+}
+// the player's object in this league for the week on screen, the slot Bench Press starts him at, and his Sleeper slot
+function leaguePlayer(L, pid) {
+  let p = null, rec = null, cur = null;
+  L.lineup.forEach(s => {
+    if (s.rec && s.rec.id === pid) { p = s.rec; rec = s.label; }
+    if (s.cur && s.cur.id === pid) { p = p || s.cur; cur = s.label; }
+  });
+  L.lineup.forEach(s => {
+    if (!p && s.sleeper && s.sleeper.id === pid) p = s.sleeper;
+    if (!p && s.autosub && s.autosub.player.id === pid) p = s.autosub.player;
+  });
+  p = p || L.bench.find(x => x.id === pid) || L.stash.find(x => x.id === pid) || null;
+  return { p, rec, cur };
+}
+function openPlayer(pid, lid) {
+  playerAt = { pid, lid, card: undefined };
+  drawPlayer();
+  const d = $("#pcard");
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+  d.focus();
+  d.scrollTop = 0;
+  loadCard(pid).then(c => {
+    if (!playerAt || playerAt.pid !== pid || playerAt.lid !== lid) return;  // another player was opened meanwhile
+    playerAt.card = c && String(c.season) === String(DATA.season) ? c : null;
+    drawPlayer();
+  });
+}
+function closePlayer() { const d = $("#pcard"); if (d.close) d.close(); else d.removeAttribute("open"); }
+
+// which third of the defenses (by toughness vs his position) a rank falls in: 0 toughest, 1 middle, 2 easiest
+function third(rank, of) { if (!rank || !of) return null; const q = rank / of; return q <= 1 / 3 ? 0 : q > 2 / 3 ? 2 : 1; }
+
+// Points by week (solid orange) and Sleeper's projection going into each week (dashed). Dots: green = his team won,
+// red = lost, purple = his team played without him (0, off the line). Under each week: the opponent, or BYE. The week
+// on screen ends the dashed line with an open circle when it hasn't been played yet.
+function playerChart(rows, sel, pos) {
+  if (!rows.length) return "";
+  rows.forEach(p => p.line = p.dnp ? null : p.pts);  // the points line skips missed games
+  // a narrower drawing on phones, so the labels stay readable once it's scaled to the screen
+  const W = window.innerWidth < 560 ? 380 : 640, H = window.innerWidth < 560 ? 250 : 232, l = 36, r = 14, t = 12, b = 42;
+  const vals = rows.flatMap(x => [x.pts, x.proj]).filter(v => v != null);
+  const step = Math.max(...vals, 5) > 30 ? 10 : 5;
+  const hi = Math.ceil(Math.max(...vals, 5) / step) * step, lo = Math.min(0, Math.floor(Math.min(...vals, 0) / step) * step);
+  const w0 = rows[0].w, w1 = rows[rows.length - 1].w;
+  const x = w => l + (w1 === w0 ? (W - l - r) / 2 : (w - w0) / (w1 - w0) * (W - l - r));
+  const y = v => t + (hi - v) / (hi - lo) * (H - t - b);
+  const col = p => p.dnp ? "var(--call)" : (p.res || "")[0] === "W" ? "var(--good)" : (p.res || "")[0] === "L" ? "var(--bad)" : "var(--muted)";
+  let g = "";
+  const tick = (hi - lo) / step > 6 ? step * 2 : step;
+  for (let v = lo; v <= hi + 0.01; v += tick) {
+    g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="1"/>' +
+      '<text x="' + (l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11" font-family="var(--mono)">' + Math.round(v) + '</text>';
+  }
+  const fs = W < 600 ? 8 : 10;
+  rows.forEach(p => {
+    g += '<text x="' + x(p.w) + '" y="' + (H - 22) + '" text-anchor="middle" fill="' + (p.now || p.bye ? "var(--muted)" : col(p)) + '" font-size="' + (p.w === sel ? 13 : 11) + '" font-weight="' + (p.w === sel ? 800 : 400) + '" font-family="var(--mono)">' + p.w + '</text>' +
+      '<text x="' + x(p.w) + '" y="' + (H - 7) + '" text-anchor="middle" fill="var(--muted)" font-size="' + fs + '" font-weight="' + (p.bye ? 700 : 400) + '" font-family="var(--mono)">' + esc(p.bye ? "BYE" : p.opp || "") + '</text>';
+  });
+  // a line through consecutive weeks that have the value; a skipped week (bye, missed game) breaks it
+  const path = k => { let d = "", prev = null; rows.forEach(p => { if (p[k] == null) { prev = null; return; } d += (prev && p.w - prev.w === 1 ? "L" : "M") + x(p.w).toFixed(1) + " " + y(p[k]).toFixed(1); prev = p; }); return d; };
+  g += '<path d="' + path("proj") + '" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>';
+  // a projected week with no projected week on either side (a game between missed weeks) has no line to join: draw a short dash there
+  const hasProj = w => rows.some(q => q.w === w && q.proj != null);
+  rows.forEach(p => { if (p.proj != null && !p.now && !hasProj(p.w - 1) && !hasProj(p.w + 1)) g += '<path d="M' + (x(p.w) - 9).toFixed(1) + ' ' + y(p.proj).toFixed(1) + 'h18" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>'; });
+  g += '<path d="' + path("line") + '" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>';
+  rows.forEach(p => {
+    // a top-5 week at his position gets a gold ring
+    if (p.rk && p.rk <= 5 && !p.dnp) g += '<circle cx="' + x(p.w) + '" cy="' + y(p.pts) + '" r="' + (p.w === sel ? 10.5 : 9) + '" fill="none" stroke="var(--accent)" stroke-width="2"/>';
+    if (p.pts != null) g += '<circle cx="' + x(p.w) + '" cy="' + y(p.pts) + '" r="' + (p.w === sel ? 6.5 : 5) + '" fill="' + col(p) + '" stroke="var(--panel)" stroke-width="2"/>';
+    else if (p.now && p.proj != null) g += '<circle cx="' + x(p.w) + '" cy="' + y(p.proj) + '" r="5" fill="var(--panel)" stroke="var(--muted)" stroke-width="2"/>';
+  });
+  return '<div class="chart" id="pcChart"><div class="lg"><span><i></i>Points</span><span><i class="proj"></i>Projected</span>' +
+    '<span><b class="st">● Team Won</b> <b class="bn">● Team Lost</b> <b class="dnp">● Didn\'t Play</b> <b class="top5">◯ Top 5 ' + esc(pos || "") + '</b></span></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Points by week: ' +
+    rows.filter(p => p.pts != null).map(p => "week " + p.w + " " + f1(p.pts)).join(", ") + '">' + g + '</svg>' +
+    '<div class="tt" id="pcTip" hidden></div></div>';
+}
+function wirePlayerChart(rows, pos) {
+  const box = $("#pcChart");
+  if (!box || !rows.length) return;
+  const svg = box.querySelector("svg"), tip = $("#pcTip"), VW = svg.viewBox.baseVal.width;
+  const w0 = rows[0].w, w1 = rows[rows.length - 1].w;
+  const show = ev => {
+    const rc = svg.getBoundingClientRect(), sx = VW / rc.width;
+    const frac = w1 === w0 ? 0 : ((ev.clientX - rc.left) * sx - 36) / (VW - 36 - 14);
+    const wk = w0 + frac * (w1 - w0);
+    const p = rows.reduce((a, q) => Math.abs(q.w - wk) < Math.abs(a.w - wk) ? q : a, rows[0]);
+    const px = (w1 === w0 ? 0.5 : (p.w - w0) / (w1 - w0)) * (VW - 50) + 36;
+    tip.innerHTML = '<b>Week ' + p.w + '</b>' + (p.bye ? " · BYE" : p.opp ? " · " + (p.home ? "vs " : "@ ") + esc(p.opp) : "") +
+      (p.res ? '<br>' + esc(p.res) : p.now ? '<br>Week on screen' : "") +
+      (p.pts != null ? '<br>' + (p.dnp ? "Didn't play (injured or inactive)" : f1(p.pts) + " pts" + (p.rk ? " · " + (p.rk <= 5 ? "★ " : "") + esc(pos || "") + p.rk + " that week" : "")) : "") + (p.proj != null ? '<br>Projected ' + f1(p.proj) : "");
+    tip.style.left = Math.min(Math.max(px / sx + (rc.left - box.getBoundingClientRect().left), 70), box.clientWidth - 70) + "px";
+    tip.style.top = "34px";
+    tip.hidden = false;
+  };
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", () => tip.hidden = true);
+}
+
+// How he's done against Sleeper's projection this season, over games he played that had one: average +/- a game and
+// in percent, how often he beat it, and a read: usually beats it, about on it, usually under it, or boom or bust
+// (several games 50%+ over AND several 50%+ under: all over the place).
+// TD dependence (BP-41): how much of his scoring came from touchdowns, which swing week to week, vs yards and catches, which repeat.
+// Flags a share well above normal for his position (most RB/WR/TE ~25-30%, QBs ~40%) or 2+ good weeks that were TDs on low yardage.
+// per-game stat columns by position: [header, (season totals, games) => text]
+function statCols(pos) {
+  // [header, (season totals, games) => text, 1 if lower is better, total?]. Rare stats (TDs, picks, sacks, fumbles) are season totals, the rest per game
+  const pg = k => (t, g) => g ? f1((t[k] || 0) / g) : "–";
+  const pg0 = k => (t, g) => g ? String(Math.round((t[k] || 0) / g)) : "–";  // big numbers (pass yards) without the decimal
+  const tot = k => (t, g) => g ? String(Math.round(t[k] || 0)) : "–";
+  const ca = (t, g) => g ? Math.round((t.pass_cmp || 0) / g) + "/" + Math.round((t.pass_att || 0) / g) : "–";
+  const pct = (a, b) => t => t[b] ? Math.round(100 * (t[a] || 0) / t[b]) + "%" : "–";
+  const cols = {
+    QB: [["Cmp/Att", ca], ["Yds", pg0("pass_yd")], ["TD", tot("pass_td"), 0, 1], ["Int", tot("pass_int"), 1, 1], ["Car", pg("rush_att")], ["Ru Yds", pg("rush_yd")], ["Ru TD", tot("rush_td"), 0, 1]],
+    RB: [["Car", pg("rush_att")], ["Yds", pg("rush_yd")], ["TD", tot("rush_td"), 0, 1], ["Tgt", pg("rec_tgt")], ["Rec", pg("rec")], ["Re Yds", pg("rec_yd")], ["Re TD", tot("rec_td"), 0, 1]],
+    WR: [["Tgt", pg("rec_tgt")], ["Rec", pg("rec")], ["Yds", pg("rec_yd")], ["TD", tot("rec_td"), 0, 1], ["Catch", pct("rec", "rec_tgt")], ["Ru Yds", pg("rush_yd")]],
+    K: [["FGM", pg("fgm")], ["FGA", pg("fga")], ["FG%", pct("fgm", "fga")], ["XPM", pg("xpm")], ["XPA", pg("xpa")]],
+    DEF: [["Sack", tot("sack"), 0, 1], ["Int", tot("int"), 0, 1], ["FR", tot("fum_rec"), 0, 1], ["TD", tot("def_td"), 0, 1], ["Pts al", pg("pts_allow"), 1], ["Yds al", pg0("yds_allow"), 1]],
+    IDP: [["Tkl", pg("idp_tkl")], ["Solo", pg("idp_tkl_solo")], ["TFL", tot("idp_tkl_loss"), 0, 1], ["Sack", tot("idp_sack"), 0, 1], ["Int", tot("idp_int"), 0, 1], ["PD", tot("idp_pass_def"), 0, 1], ["FF", tot("idp_ff"), 0, 1]],
+  };
+  return cols[pos === "TE" ? "WR" : ["DL", "LB", "DB"].includes(pos) ? "IDP" : pos] || null;
+}
+
+function tdDepend(rows, pos, ss) {
+  if (!["QB", "RB", "WR", "TE"].includes(pos)) return null;
+  const tdk = ["pass_td", "rush_td", "rec_td"], g = rows.filter(x => x.st && !x.now && x.pts != null);
+  if (g.length < 4) return null;
+  const tdPts = st => tdk.reduce((a, k) => a + (st[k] || 0) * (ss[k] || 0), 0);
+  const tds = st => tdk.reduce((a, k) => a + (st[k] || 0), 0);
+  const yds = st => (pos === "QB" ? (st.pass_yd || 0) : 0) + (st.rush_yd || 0) + (st.rec_yd || 0);
+  const tot = g.reduce((a, x) => a + x.pts, 0), tdt = g.reduce((a, x) => a + tdPts(x.st), 0);
+  if (tot <= 0) return null;
+  const share = tdt / tot, avg = tot / g.length, thr = pos === "QB" ? 0.58 : 0.4, avgYds = g.reduce((a, x) => a + yds(x.st), 0) / g.length;
+  const carried = g.filter(x => x.pts >= Math.max(10, avg) && tdPts(x.st) >= 0.5 * x.pts && yds(x.st) < 0.6 * avgYds);  // a good week on TDs with few yards
+  if (share < thr && carried.length < 2 && !(carried.length && share >= thr - 0.07)) return null;  // thresholds sit near the top 10% of 2025 starters
+  const ex = carried.slice().sort((a, b) => tdPts(b.st) / b.pts - tdPts(a.st) / a.pts)[0];
+  let t = Math.round(100 * share) + "% of his points came from touchdowns (most " + (pos === "QB" ? "QBs are around 40%" : pos + "s are around 25-30%") + "). " +
+    "Without them he averages " + f1((tot - tdt) / g.length) + " per game.";
+  if (carried.length) t += (carried.length === 1 ? " One of his good weeks was" : " " + carried.length + " of his good weeks were") + " TDs on low yardage" + (ex ? ", like week " + ex.w + ": " + Math.round(yds(ex.st)) + " yards and " + tds(ex.st) + " TD" + (tds(ex.st) === 1 ? "" : "s") + " for " + f1(ex.pts) + " points" : "") + ".";
+  return { k: "bad", l: "TD dependent", t: t + " Hard to count on week to week." };
+}
+
+function vsProj(rows) {
+  // reads how he scores against Sleeper's projection (BP-41). Strict on purpose: a label has to hold most weeks, not just on average
+  const g = rows.filter(x => !x.now && !x.bye && !x.dnp && x.pts != null && x.proj > 0);
+  if (g.length < 3) return "";
+  const n = g.length, diff = g.reduce((a, x) => a + x.pts - x.proj, 0) / n;
+  const pct = 100 * (g.reduce((a, x) => a + x.pts, 0) / g.reduce((a, x) => a + x.proj, 0) - 1);
+  const beat = g.filter(x => x.pts > x.proj).length;
+  const close = g.filter(x => Math.abs(x.pts - x.proj) <= Math.max(2, 0.2 * x.proj)).length;  // within 2 pts or 20%
+  const boom = g.filter(x => x.pts >= 1.5 * x.proj).length, bust = g.filter(x => x.pts <= 0.5 * x.proj).length;
+  let k, l, t;
+  if (boom >= 2 && bust >= 2 && boom + bust >= 0.6 * n) {
+    k = "boom"; l = "Boom or bust"; t = boom + " big games (50%+ over) and " + bust + " duds (50%+ under). He's all over the place, so proceed with caution.";
+  } else if (pct >= 15 && diff >= 2 && beat >= 0.65 * n) {
+    k = "good"; l = "Outperformer"; t = "He beats his projection most weeks.";
+  } else if (pct <= -15 && diff <= -2 && beat <= 0.35 * n) {
+    k = "bad"; l = "Underperformer"; t = "He falls short of his projection most weeks.";
+  } else if ((Math.abs(diff) <= 2 || Math.abs(pct) <= 5) && close >= 0.6 * n) {
+    k = "steady"; l = "Steady"; t = "He was within a couple points of his projection in " + close + " of " + n + " games, so what you see is usually what you get.";
+  } else if (pct >= 8) {
+    k = "info"; l = "Leans high"; t = "A bit over his projection on average, but not every week.";
+  } else if (pct <= -8) {
+    k = "info"; l = "Leans low"; t = "A bit under his projection on average, but not every week.";
+  } else {
+    k = "info"; l = "On target"; t = "He averages about what Sleeper projects, with normal ups and downs.";
+  }
+  return '<div class="pvp ' + k + '"><span class="lv">' + l + '</span><b class="' + (diff >= 0 ? "up" : "down") + '">' + (diff >= 0 ? "+" : "") + f1(diff) + '</b> per game vs projection (<b class="' + (pct >= 0 ? "up" : "down") + '">' + (pct >= 0 ? "+" : "") + Math.round(pct) + '%</b>), beat it in ' + beat + ' of ' + n + ' games. ' + t + '</div>';
+}
+
+function drawPlayer() {
+  const { pid, lid } = playerAt, d = $("#pcard");
+  const L = DATA.leagues.find(l => l.id === lid);
+  const at = L ? leaguePlayer(L, pid) : { p: null };
+  const p = at.p;
+  if (!p) { d.innerHTML = '<div class="rc"><div class="top"><p>This player isn\'t on your roster for this week.</p><button class="x" type="button" aria-label="Close">×</button></div></div>'; d.querySelector(".x").onclick = closePlayer; return; }
+  const c = playerAt.card, loading = playerAt.card === undefined;
+  const ss = L.ss || { pts_half_ppr: 1 };  // a page saved before BP-41 has no full scoring: half PPR
+  const pts = st => scoreStats(st, ss);
+  const cw = DATA.current_week || DATA.week, past = DATA.week < cw;
+  const posWord = p.pos === "DEF" || ["DL", "LB", "DB"].includes(p.pos) ? "offenses" : "defenses";
+  const game = p.opp ? (p.home ? "vs " : "@ ") + teamLogo(p.opp) + esc(p.opp) + (p.day ? " " + esc(p.day) : "") : esc(p.team ? "BYE" : "Free agent");
+  let h = '<div class="rc pc"><div class="top"><div class="who">' + avatar(p) + '<div><div class="eyebrow">' + esc(L.short) + ' · Week ' + DATA.week + '</div>' +
+    '<h3>' + esc(p.name) + (isHot(p) ? ' <span class="fire" title="On a good run">🔥</span>' : '') + (p.pos !== "DEF" ? teamLogo(p.team, "tlogo big") : '') +
+    rankTag(p.prk ? p : (c && c.rk ? Object.assign({}, p, { prk: c.rk }) : null), true) + injTag(p) + '</h3>' +
+    '<div class="vs">' + esc(p.pos) + ' · ' + esc(p.team || "FA") + ' · ' + game + '</div></div></div>' +
+    '<button class="x" type="button" aria-label="Close player details">×</button></div>';
+
+  // ---- the call: what Bench Press does with him this week, which already weighs the matchup, injuries and projections
+  const played = p.locked && p.actual != null;
+  let call, cls, why;
+  if (past || (DATA.week_over && played)) {
+    call = "Final " + f1(p.actual || 0); cls = at.cur ? "start" : "sit";
+    why = at.cur ? "You started him at " + at.cur + " (projected " + f1(p.adj) + ")." : "He was on your bench (projected " + f1(p.adj) + ").";
+  } else if (p.reserve || p.taxi) {
+    call = p.reserve ? "On IR" : "Taxi"; cls = "out";
+    why = "Stashed, so he can't start" + (p.reserve && p.available ? ". He's healthy enough to activate if you have a roster spot." : ".");
+  } else if (played) {
+    call = (p.game_state === "live" ? "Live " : "Final ") + f1(p.actual); cls = at.cur ? "start" : "sit";
+    why = "His game has started, so he's locked " + (at.cur ? "in your lineup at " + at.cur : "on your bench") + ".";
+  } else if (!p.available) {
+    call = "Can't start"; cls = "out";
+    why = p.why === "BYE" ? "His team is on a bye this week." : p.why === "Free agent / no team" ? "He isn't on an NFL team." : "He's " + p.why + ".";
+  } else if (at.rec) {
+    call = "Start"; cls = "start";
+    why = "In Bench Press's lineup at " + at.rec + ", projected " + f1(p.adj) + (at.cur ? "." : ". He isn't in your Sleeper lineup yet.");
+  } else {
+    call = "Sit"; cls = "sit";
+    why = "Projected " + f1(p.adj) + "; Bench Press has better options at his spots this week" + (at.cur ? ", but he's in your Sleeper lineup at " + at.cur + "." : ".");
+  }
+  h += '<div class="verdict ' + cls + '"><div class="call">' + esc(call) + '</div><div class="why">' + esc(why) + '</div></div>';
+
+  h += '<div class="tiles">' +
+    '<div class="tile"><div class="k">This week</div><div class="v">' + (played ? f1(p.actual) : p.available ? f1(p.adj) : "–") + '</div><div class="s">' +
+      (played ? "real points · projected " + f1(p.adj) : "projected · Sleeper " + f1(p.sleeper)) + '</div></div>' +
+    '<div class="tile"><div class="k">Season</div><div class="v">' + (p.avg != null ? f1(p.avg) : "–") + '</div><div class="s">' + (p.gp ? "per game over " + p.gp + " game" + (p.gp === 1 ? "" : "s") : "no games yet") + '</div></div>' +
+    '<div class="tile"><div class="k">Last 3</div><div class="v">' + (p.last3 != null ? f1(p.last3) : "–") + '</div><div class="s">per game, last 3 played</div></div></div>';
+
+  // ---- weekly chart
+  const rows = c ? c.wk.map(x => x.length === 1 ? { w: x[0], bye: true }
+    : { w: x[0], opp: x[1], home: x[2], res: x[3], pts: x[4] === 0 ? 0 : pts(x[4]), dnp: x[4] === 0, st: x[4] || null, proj: x[5] ? pts(x[5]) : null, rk: x[6] || null }) : [];
+  if (c && !rows.some(x => x.w === DATA.week) && (!rows.length || DATA.week > rows[rows.length - 1].w)) {
+    rows.push(p.opp ? { w: DATA.week, opp: p.opp, home: p.home, pts: played ? p.actual : null, proj: p.sleeper, now: !played } : { w: DATA.week, bye: true, now: true });
+  }
+  if (rows.length) h += '<div class="sect"><span>Points by week</span></div>' + playerChart(rows, DATA.week, p.pos) + vsProj(rows);
+  else if (loading) h += '<p class="legend">Loading his season...</p>';
+
+  // ---- notes
+  const n = [];
+  const buck = third(p.rank, p.of);
+  const ds = c && c.d, dc = c && c.dc;
+  const avgOf = x => x && x[0] ? pts(x[1]) / x[0] : null;
+  if (p.opp && p.rank) {
+    let t = "Faces " + p.opp + ": " + p.matchup + ".";
+    const lbl = ["toughest", "middle", "easiest"][buck], he = p.pos === "DEF" ? "They've" : "He's";
+    let k = buck === 0 ? "bad" : buck === 2 ? "good" : "info";
+    const s = ds && ds[buck], n0 = ds ? ds.reduce((a, x) => a + x[0], 0) : 0;
+    if (s && s[0]) {
+      const all = ds.reduce((a, x) => a + pts(x[1]), 0) / n0, mine = avgOf(s);
+      t += " " + he + " averaged " + f1(mine) + " per game against the " + lbl + " third of " + posWord + " this season (" + s[0] + " game" + (s[0] === 1 ? "" : "s") + "), " + f1(all) + " overall.";
+      k = mine >= all * 1.1 ? "good" : mine <= all * 0.9 ? "bad" : "info";  // green or red by how he's really done in these games
+    } else if (dc && dc[buck] && dc[buck][0]) t += " Over the last few seasons " + (p.pos === "DEF" ? "they have" : "he has") + " averaged " + f1(avgOf(dc[buck])) + " per game against the " + lbl + " third (" + dc[buck][0] + " games).";
+    n.push({ k, l: "Matchup", t });
+  }
+  if (p.hold > 0) n.push({ k: "cold", l: "Tough Ds", t: "Handles tough defenses better than most " + p.pos + "s, so a tough matchup counts against him less." });
+  if (p.gp >= 4 && p.avg != null && p.last3 != null) {  // same rules as the week recap's hot and cold runs
+    if (isHot(p)) n.push({ k: "hot", l: "Hot 🔥", t: "On a good run: " + f1(p.last3) + " per game over his last 3, vs " + f1(p.avg) + " for the season." });
+    else if (p.avg >= 8 && p.last3 <= 0.65 * p.avg) n.push({ k: "bad", l: "Cold", t: "Cooling off: " + f1(p.last3) + " per game over his last 3, vs " + f1(p.avg) + " for the season. Check his role." });
+    else n.push({ k: "info", l: "Trend", t: "Steady: " + f1(p.last3) + " per game over his last 3, " + f1(p.avg) + " for the season." });
+  }
+  const td = tdDepend(rows, p.pos, ss);
+  if (td) n.push(td);
+  (p.notes || []).forEach(x => {
+    if (/^Handles tough Ds/.test(x)) return;  // said above
+    const k = /^(W Feast:|More carries:|More targets:)/.test(x) ? "good" : /^(Fewer weapons:|His QB )/.test(x) ? "bad" : "told";
+    n.push({ k, l: /^(More|Fewer|His QB)/.test(x) ? "Teammates" : /^Opp D/.test(x) ? "Opp D" : "Note", t: x });
+  });
+  if (p.opp) {
+    const again = rows.filter(x => !x.now && !x.bye && x.opp === p.opp && x.w !== DATA.week);
+    again.forEach(x => n.unshift({ k: "miss", l: "Rematch", t: "Already faced " + p.opp + " in week " + x.w + ": " + (x.dnp ? "didn't play" : f1(x.pts) + " points") +
+      (x.proj > 0 ? " (projected " + f1(x.proj) + ")" : "") + (x.res ? ", " + { W: "a win", L: "a loss", T: "a tie" }[x.res[0]] + " " + x.res.slice(2) + " for " + (p.team || "his team") : "") + "." }));
+    const v = c && c.vs && c.vs[p.opp];
+    if (v) n.push({ k: "good", l: "History", t: "Past seasons vs " + p.opp + ": " + v[0] + " game" + (v[0] === 1 ? "" : "s") + ", " + f1(avgOf(v)) + " per game. Last time: " + f1(pts(v[4])) + " in " + v[2] + " week " + v[3] + "." });
+  }
+  if (n.length) h += '<div class="sect"><span>Notes</span></div>' + '<ul class="rnotes">' + n.map(x => '<li class="' + x.k + '"><span class="lv">' + esc(x.l) + '</span>' + esc(x.t) + '</li>').join("") + '</ul>';
+
+  // ---- against good and bad defenses, this season and over the saved seasons
+  if (ds && (ds.some(x => x[0]) || (dc && dc.some(x => x[0])))) {
+    const cell = x => x && x[0] ? f1(avgOf(x)) + ' <small>(' + x[0] + ')</small>' : "–";
+    const first = c.ps && c.ps.length ? c.ps[c.ps.length - 1][0] : null;
+    h += '<div class="sect"><span>Against Good/Bad ' + (posWord === "offenses" ? "Offenses" : "Defenses") + '</span></div><div class="card"><table class="splits"><tr><th>Avg (games)</th><th>' + esc(DATA.season) + '</th>' +
+      (dc ? '<th>Since ' + esc(first) + '</th>' : '') + '</tr>' +
+      ["Toughest third", "Middle third", "Easiest third"].map((t, i) => '<tr class="' + (i === buck && !past ? "now" : "") + '"><td>' + t + (i === buck && !past ? "<small> · this week</small>" : "") + '</td><td>' + cell(ds[i]) + '</td>' + (dc ? '<td>' + cell(dc[i]) + '</td>' : '') + '</tr>').join("") +
+      '</table></div>';
+  }
+
+  // ---- per-game stats by season, the main ones for his position (like Sleeper's player page)
+  const sc = statCols(p.pos);
+  if (c && sc) {
+    const now = { yr: DATA.season, g: 0, t: {} };
+    rows.forEach(x => { if (x.st && !x.now) { now.g++; Object.entries(x.st).forEach(([k, v]) => now.t[k] = (now.t[k] || 0) + v); } });
+    const seas = (now.g ? [now] : []).concat((c.ps || []).map(s => ({ yr: s[0], g: s[1], t: s[2] })));
+    // orange = his best season for that stat (fewest for Int thrown and points/yards allowed); needs 2+ seasons
+    const num = v => parseFloat(v);
+    const cmpv = (x, s) => x[2] && x[3] ? (s.g ? num(x[1](s.t, s.g)) / s.g : NaN) : num(x[1](s.t, s.g));  // fewest picks thrown: per game, so a short season doesn't win
+    const best = sc.map(x => {
+      const v = seas.map(s => cmpv(x, s)).filter(n => !isNaN(n));
+      if (seas.length < 2 || !v.length) return null;
+      const b = x[2] ? Math.min(...v) : Math.max(...v);
+      return !x[2] && b <= 0 ? null : b;
+    });
+    if (seas.length) h += '<div class="sect"><span>Stats</span></div><div class="card"><table class="lgt pstat"><tr><th>Year</th><th class="n">G</th>' +
+      sc.map(x => '<th class="n">' + x[0] + (x[3] ? '<sup>Σ</sup>' : '') + '</th>').join("") + '</tr>' +
+      seas.map(s => '<tr><td>' + esc(s.yr) + '</td><td class="n">' + s.g + '</td>' + sc.map((x, i) => '<td class="n' + (best[i] != null && cmpv(x, s) === best[i] ? ' best' : '') + '">' + x[1](s.t, s.g) + '</td>').join("") + '</tr>').join("") + '</table></div>' +
+      (sc.some(x => x[3]) ? '<p class="legend">Σ = season total; the rest are per game. Orange = his best season.</p>' : '<p class="legend">Per game. Orange = his best season.</p>');
+  }
+
+  // ---- past seasons: year, points per game, games played
+  if (c && c.ps && c.ps.length) {
+    const chip = (yr, ppg, g) => '<span class="chip">' + esc(yr) + ' · <b>' + f1(ppg) + 'ppg</b> · ' + g + ' game' + (g === 1 ? '' : 's') + '</span>';
+    h += '<div class="sect"><span>Past seasons</span></div><div class="seasons">' +
+      (p.avg != null && p.gp ? chip(DATA.season, p.avg, p.gp) : '') + c.ps.map(s => chip(s[0], pts(s[2]) / s[1], s[1])).join("") + '</div>';
+  }
+  if (!c && !loading) h += '<p class="legend">No game history for him yet' + (location.protocol === "file:" && !PCARDS ? ' (re-run benchpress.py to add it)' : '') + '.</p>';
+  h += '<p class="legend">Start or sit is Bench Press\'s lineup call: it already weighs his projection, the matchup, injuries and the rest of your roster. ' +
+    'The dashed line is Sleeper\'s projection going into each week. Thirds = how the defenses he faced rank against his position (each season ranked on its own). Points and averages use this league\'s scoring.</p>';
+  d.innerHTML = h + '</div>';
+  d.querySelector(".x").onclick = closePlayer;
+  wirePlayerChart(rows, p.pos);
+}
+document.addEventListener("click", ev => { const d = $("#pcard"); if (d && ev.target === d) closePlayer(); });
 
 // Hosted copy only: benchpress.js rebuilds the page from live Sleeper data.
 function setupRefresh() {
