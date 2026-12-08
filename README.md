@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v1.8.0-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.0-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -29,6 +29,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 1.7.1 | Patch so losing looks losing: league button meters sit inside the button and fill red to your chance of losing when you're the underdog, and the scoreboard bar shows only your red share under 50% like Sleeper (BP-26). |
 | 1.7.2 | Red dots on the Fix and Swap alert lines inside a league, matching the red bubble on the league button, so you can see which alerts need a change in Sleeper (BP-28). |
 | 1.8.0 | Waivers alert: when a starter or defense in the recommended lineup projects under 5 with nothing better on the bench, check free agency; it counts toward the league button's red bubble (BP-30). |
+| 2.0.0 | Week recaps: a pop-up for every finished week with your efficiency, the best possible lineup, how Bench Press's lineup would have done (week and season), Told Ya and Missed call notes, player results vs projections and defenses, and an efficiency chart with hot and cold runs. Also teammate injury notes, an overnight Tuesday build, and a smaller matchup adjustment after calibration (BP-32). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
@@ -100,18 +101,68 @@ Alerts on the page are **Fix** (empty slot or an unavailable starter), **Swap** 
 
 **Waivers.** When a player (or defense) in your recommended lineup projects under 5 points (`fa_check_min`, the adjusted number on the page) and his game hasn't started, the page adds one pink **Waivers** alert per league listing those starters and saying to check free agency for a better option. The recommended lineup already uses the best player on your bench for every slot, so a starter that low means nothing on your roster does better. It doesn't suggest specific pickups, but it does add to the league button's red bubble and gets the red dot, since it calls for a move in Sleeper (BP-30).
 
-**Week recap.** Once every game of an NFL week is final (after Monday night, usually by 1 to 1:30 AM ET Tuesday; the build runs at 1:30 AM EST Tuesday for it, then hourly), the build makes a recap of that week for each of your leagues and saves it in `data/recaps/<user>/<season>_wNN.json`. A finished week is built once and kept; only the latest finished week is rebuilt on each run, so Sleeper's stat corrections land in it. Under the league name and your team name, right above the scoreboard, **Previous Week Recap** opens the recap of the week before the one on screen, and **Week N Recap** shows up only once week N is over and its recap exists (on the current week that's after the page has rolled to the next week, so pick a finished week with the week buttons to see it). The recap opens in a pop-up with three tabs (BP-32):
-- **Summary:** won/lost and the score; your **efficiency** (your points ÷ the best possible lineup from your whole roster that week, bench included, taxi left out; 100% = you started the best lineup), the max possible score and points left on the bench, and where your points and efficiency ranked in the league; a **Bench Press Stats** row (on everyone's page): **Bench Press lineup**, the efficiency (and points) of the lineup Bench Press recommended, rebuilt from that week's projections, next to yours, and **Season Bench Press lineup**, its average over the weeks so far in this league next to your own average. Projection-accuracy counts (Bench Press vs Sleeper, starter by starter) are kept in the saved recap files but not shown; on the owner's page only (`username` in the config), an **Admin Stats** row with the same Bench Press lineup efficiency averaged over every team of every tracked person (everyone in `batch_users`, read from `data/recaps/*/`), this week and for the season, next to those teams' own average (everyone else's page leaves it out of its data; a friend built after the owner in the same batch shows up from the next build); bench players who outscored a starter they could have replaced; notes grouped Nice, Told Ya, Ouch, Missed call (your top scorer, starters who smashed their projection or beat a tough defense; **Told Ya** in yellow when Bench Press said to start a bench player who then outscored the starter he'd have replaced; starters who wasted a soft matchup, didn't play or sat on a bye; and "Our prediction was wrong" when Bench Press projected 8+ and the player scored half that or less); and every manager's efficiency that week.
-- **Players:** each starter and bench player with real points, Bench Press's adjusted projection and Sleeper's projection going into the week, real minus projection, and the defense rank he faced (from the weeks before that game). Bench players who belonged in the best lineup are tagged SHOULD START.
-- **Trends:** a running efficiency line chart (you vs the league average, one point per finished week, hover or tap for the numbers), a warning when your efficiency has dropped 3 weeks in a row, your season average vs the league's, and hot and cold runs: a player averaging 10+ over his last 3 games and 25% over his season average gets "Keep him in" (starter) or "Consider playing him" (bench); a starter at under two-thirds of his season average over his last 3 is cooling off.
-
-Recaps come from the Python build only. The Refresh button doesn't rebuild them; the page keeps them apart from the live data, so they stay after a refresh. Pages opened with `live/?u=<name>` have no recaps.
-
-**Teammate notes.** Before kickoff, players get a note when an offensive teammate is hurt (Out, IR, Doubtful, PUP or suspended, from Sleeper's depth chart): an RB whose fellow RB is out gets a green "More carries" note, a WR or TE whose team's top WR or TE is out gets a green "More targets" note, and a QB missing his top WR or TE gets a red "Fewer weapons" note. The older "His QB ... is Out" note for backs and receivers is now red too. They're notes only and don't change projections or alerts (BP-32).
+**Teammate notes.** Before kickoff, players get a note when an offensive teammate is hurt (Out, IR, Doubtful, PUP or suspended, from Sleeper's depth chart): an RB whose fellow RB is out gets a green "More carries" note, a WR or TE whose team's top WR or TE is out gets a green "More targets" note, and a QB missing his top WR or TE gets a red "Fewer weapons" note. The older "His QB ... is Out" note for backs and receivers is now red too. They're notes only and don't change projections or alerts (BP-32). For how a finished week turned out, see [Week recaps](#week-recaps).
 
 **League buttons.** Each league button shows your record under the league name, in parentheses and a smaller font (ties included when there are any, e.g. `(5-2)` or `(4-3-1)`), and a small win-chance meter just above its bottom edge (inset so the rounded ends never hide it). The meter is the same estimate as the scoreboard's bar for that league and follows the Recommended / Sleeper / Current toggle. When you're favored it fills green to your win chance; when you're the underdog it flips and fills red to your chance of losing, so a 30% win chance shows 70% red. Once the week is final the meter is all green for a win or all red for a loss.
 
 **Scoreboard bar.** Like Sleeper's: at 50% or better it shows your green share then the opponent's red share; under 50% only your red share shows on an empty track, with the opponent's % in gray. Each colored piece keeps a small minimum width, so even a 1% chance shows as a red dot (BP-26). A league with no matchup that week gets no bar. The red alert bubble on the button works as before.
+
+## Week recaps
+
+New in 2.0.0 (BP-32). Once a week is over, each league gets a recap of how your lineup did: how many points you left on the bench, how the lineup Bench Press recommended would have done, which players beat or missed their projections and against what defense, and who is heating up or cooling off.
+
+### When recaps show up
+
+- A recap is built once **every game of the NFL week is final**, by Sleeper's schedule (after Monday night, usually by 1 to 1:30 AM ET Tuesday). The workflow has an extra build at **1:30 AM EST Tuesday** (`30 6 * * 2` in `build.yml`) so recaps land overnight instead of waiting for the 4 AM build.
+- Each recap is saved to `data/recaps/<user>/<season>_wNN.json`. A finished week is built once and kept. Only the latest finished week is rebuilt on each run, so Sleeper's stat corrections (Tuesday to Thursday) still reach it. `VERSION` at the top of `python-subscripts/recap.py` rebuilds every saved recap when bumped, after a change to what goes in them.
+- Two buttons sit under the league name and your team name, right above the scoreboard:
+  - **Previous Week Recap** opens the week before the one on screen.
+  - **Week N Recap** shows up only once week N is over and its recap exists. On the current week that's after the page has rolled over to the next week, so use the week buttons to go back to a finished week and see it there.
+- Recaps come from the Python build only. The Refresh button doesn't rebuild them, and the page keeps them apart from the live lineup data, so a refresh doesn't wipe them. `live/?u=<name>` pages have no recaps.
+
+### The recap pop-up
+
+The recap opens over the page, with your result and score at the top (WON/LOST/TIED, vs the opponent's team and manager). The × button, the Esc key or a tap outside the pop-up closes it. It has three tabs, and the page remembers the last one you used.
+
+**Summary**
+
+- **Efficiency:** your points ÷ the most you could have scored with the best legal lineup from your whole roster that week (bench included, taxi squad left out). 100% means you started the best possible lineup. The tile also shows your efficiency rank among every manager in the league, and the league average.
+- **Max possible:** the best lineup's total, and how many points you left on the bench.
+- **Points:** your score and where it ranked in the league that week, plus the week's top score.
+- **Bench Press Stats** (everyone's page):
+  - **Bench Press lineup:** the efficiency and points of the lineup Bench Press recommended going into the week, next to what you actually scored. The lineup is rebuilt the way the page built it, from that week's projections and the defense ranks from the weeks before it, with players on bye or with no projection left out.
+  - **Season Bench Press lineup:** that efficiency averaged over the weeks so far in this league, next to your own lineups' average. Weeks with no projections aren't counted.
+- **Admin Stats** (only on the owner's page, `username` in the config): the same Bench Press lineup efficiency averaged over **every team of every tracked person** (everyone in `batch_users`, read from `data/recaps/*/`), for this week and the season, next to those teams' own average efficiency. The build leaves this out of everyone else's page data entirely. A friend built after the owner in the same batch run is counted from the next build on.
+- **Bench players who outscored starters:** each bench player who scored more than a starter he could legally have replaced, and by how much.
+- **Notes**, grouped in this order:
+  - **Nice** (green): your top scorer, a close win ("Survived by 1.7"), a starter who smashed his projection (8+ points over it and 50% more), or one who beat a top-quarter tough defense.
+  - **Told Ya** (yellow): Bench Press said to start a player who sat on your bench, and he outscored the starter he'd have replaced. For example, *"Bench Press said to start Jaylen Waddle (9.3 projected) over Tre Tucker (9.3). Jaylen Waddle scored 11.4, Tre Tucker scored 0.0."*
+  - **Ouch** (red): a loss your best lineup would have won, a starter who didn't play or was on bye, or one who didn't cash in a soft matchup.
+  - **Missed call** (purple): "Our prediction was wrong", when Bench Press projected a starter at 8 or more and he scored half that or less, with the matchup it expected (including W Feast spots).
+  - Each starter gets one note at most, the most telling one. Tough and soft matchup notes are for QBs, RBs, WRs and TEs only.
+- **League efficiency this week:** every manager in the league ranked by efficiency, with points, and your row highlighted.
+
+**Players**
+
+- Each starter by slot, then the bench. Each row shows real points in the league's scoring, Bench Press's adjusted projection and Sleeper's projection going into the week, and real minus the Bench Press projection (green over, red under).
+- Each player shows the defense he faced and how it ranked against his position before that game: red tag for the 8 toughest, green for the 8 easiest.
+- Bench players who belonged in the best possible lineup are tagged **SHOULD START**.
+
+**Trends**
+
+- A running **efficiency line chart**: your efficiency for each finished week against the league average. Hover or tap a week for the numbers.
+- Your season average efficiency against the league's, plus a warning when your efficiency has dropped 3 weeks in a row (or a nod when it has climbed 3 in a row).
+- **Hot and cold runs**, in this league's scoring, for QBs, RBs, WRs and TEs with at least 4 games who played recently:
+  - **Hot:** averaging 10+ over his last 3 games, at least 25% (and 3 points) above his season average. A starter gets "Keep him in", and a bench player gets "Consider playing him".
+  - **Cold:** a starter averaging 8+ on the season but under two-thirds of that over his last 3. "Check his role before you start him again."
+
+### What's saved but not shown
+
+Each saved recap also keeps a projection-accuracy count for the starters who played: how often Bench Press's adjusted projection landed closer to the real score than Sleeper's, and each one's average miss in points. It's there for tuning the matchup settings and isn't shown on any page.
+
+### Calibration
+
+`python3 tools/calibrate.py` (run on the Mac after a build, since Sleeper blocks the cloud) scores Bench Press's adjusted projections against Sleeper's for every finished week. It shows the average miss, how often each was closer, the bias by matchup type (tough, neutral, easy, W Feast), and the results of other `matchup_weight` / `easy_matchup_boost` settings. Over weeks 2-12 of 2026 (1,852 player-games), Sleeper's average miss was 5.20 points and Bench Press's was 5.27, and W Feast players scored about 3 points under their boosted projection. Sleeper already prices in the matchup, so 2.0.0 lowers `matchup_weight` from 0.5 to 0.1 and sets `easy_matchup_boost` to 0. W Feast stays as a label and a green note.
 
 ## Configuration
 
