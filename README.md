@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v2.0.0-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v2.1.0-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -30,6 +30,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 1.7.2 | Red dots on the Fix and Swap alert lines inside a league, matching the red bubble on the league button, so you can see which alerts need a change in Sleeper (BP-28). |
 | 1.8.0 | Waivers alert: when a starter or defense in the recommended lineup projects under 5 with nothing better on the bench, check free agency; it counts toward the league button's red bubble (BP-30). |
 | 2.0.0 | Week recaps: a pop-up for every finished week with your efficiency, the best possible lineup, how Bench Press's lineup would have done (week and season), Told Ya and Missed call notes, player results vs projections and defenses, and an efficiency chart with hot and cold runs. Also teammate injury notes, an overnight Tuesday build, and a smaller matchup adjustment after calibration (BP-32). |
+| 2.1.0 | Season lineup efficiency under the league buttons and under each team name, efficiency colors that compare you with the league average (red under 68%), green/red win and loss weeks on the recap chart, a single Projection per player in the recap, Admin Stats for every tracked team, and a subscriber note on pages without recaps (BP-34). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
@@ -118,7 +119,9 @@ New in 2.0.0 (BP-32). Once a week is over, each league gets a recap of how your 
 - Two buttons sit under the league name and your team name, right above the scoreboard:
   - **Previous Week Recap** opens the week before the one on screen.
   - **Week N Recap** shows up only once week N is over and its recap exists. On the current week that's after the page has rolled over to the next week, so use the week buttons to go back to a finished week and see it there.
-- Recaps come from the Python build only. The Refresh button doesn't rebuild them, and the page keeps them apart from the live lineup data, so a refresh doesn't wipe them. `live/?u=<name>` pages have no recaps.
+- **Season efficiency** (BP-34): right under the league buttons, the page shows your season efficiency across all your leagues (the average of every finished league-week), and under your team name in each league, that team's season efficiency next to the league average. Both come from the saved recaps, so they show up once the first week is over.
+- **Colors** (BP-34): an efficiency percentage is always red under 68%. Where there's a league average to compare against (your efficiency, the Bench Press lineup, the season lines and the league efficiency table), it's green at or above that average and orange below it. Where there isn't (the Admin Stats), it's green at 75% or more and orange from 68% to 74.9%.
+- Recaps come from the Python build only. The Refresh button doesn't rebuild them, and the page keeps them apart from the live lineup data, so a refresh doesn't wipe them. `live/?u=<name>` pages (anyone searched who isn't in `batch_users`) have no recaps, so they show no recap buttons and no season efficiency. Once a name is added to `batch_users`, the next build makes recaps for every finished week of the season, so the buttons and efficiency show up right away. Pages without recaps show a **Like what you see?** note at the bottom, under **Eating W's?**, saying subscribers get the recap and analytics features and to email E to be added.
 
 ### The recap pop-up
 
@@ -132,7 +135,7 @@ The recap opens over the page, with your result and score at the top (WON/LOST/T
 - **Bench Press Stats** (everyone's page):
   - **Bench Press lineup:** the efficiency and points of the lineup Bench Press recommended going into the week, next to what you actually scored. The lineup is rebuilt the way the page built it, from that week's projections and the defense ranks from the weeks before it, with players on bye or with no projection left out.
   - **Season Bench Press lineup:** that efficiency averaged over the weeks so far in this league, next to your own lineups' average. Weeks with no projections aren't counted.
-- **Admin Stats** (only on the owner's page, `username` in the config): the same Bench Press lineup efficiency averaged over **every team of every tracked person** (everyone in `batch_users`, read from `data/recaps/*/`), for this week and the season, next to those teams' own average efficiency. The build leaves this out of everyone else's page data entirely. A friend built after the owner in the same batch run is counted from the next build on.
+- **Admin Stats** (only on the owner's page, `username` in the config): the same Bench Press lineup efficiency averaged over **every team of every tracked person** (everyone in `batch_users`, read from `data/recaps/*/`), for this week and the season, then a table of every tracked team (team, user and league) with its season Bench Press lineup efficiency and its number of weeks, best first. It only measures Bench Press's lineups, not how each manager did. `batchbenchpress.py` builds the owner last, so every friend's latest week is already saved when the owner's page is built. The build leaves this out of everyone else's page data entirely.
 - **Bench players who outscored starters:** each bench player who scored more than a starter he could legally have replaced, and by how much.
 - **Notes**, grouped in this order:
   - **Nice** (green): your top scorer, a close win ("Survived by 1.7"), a starter who smashed his projection (8+ points over it and 50% more), or one who beat a top-quarter tough defense.
@@ -144,13 +147,13 @@ The recap opens over the page, with your result and score at the top (WON/LOST/T
 
 **Players**
 
-- Each starter by slot, then the bench. Each row shows real points in the league's scoring, Bench Press's adjusted projection and Sleeper's projection going into the week, and real minus the Bench Press projection (green over, red under).
+- Each starter by slot, then the bench. Each row shows real points in the league's scoring, **Projection** (Bench Press's projection going into the week), and real points minus the projection (green over, red under).
 - Each player shows the defense he faced and how it ranked against his position before that game: red tag for the 8 toughest, green for the 8 easiest.
 - Bench players who belonged in the best possible lineup are tagged **SHOULD START**.
 
 **Trends**
 
-- A running **efficiency line chart**: your efficiency for each finished week against the league average. Hover or tap a week for the numbers.
+- A running **efficiency line chart**: your efficiency for each finished week against the league average. The week numbers along the bottom are green for a win and red for a loss, and the week you're looking at is bold. Hover or tap a week for the numbers.
 - Your season average efficiency against the league's, plus a warning when your efficiency has dropped 3 weeks in a row (or a nod when it has climbed 3 in a row).
 - **Hot and cold runs**, in this league's scoring, for QBs, RBs, WRs and TEs with at least 4 games who played recently:
   - **Hot:** averaging 10+ over his last 3 games, at least 25% (and 3 points) above his season average. A starter gets "Keep him in", and a bench player gets "Consider playing him".

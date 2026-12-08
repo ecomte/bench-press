@@ -334,20 +334,26 @@ def page_blob(data_dir, tag, season, league_ids, owner=False):
 
 
 def admin_blob(data_dir, season):
-    """Bench Press lineup efficiency summed over every tracked person's teams (everyone with saved recaps in
-    data/recaps/, i.e. batch_users): {weeks: {w: {bp, eff, teams}}} where bp/eff are sums of per-team percentages
-    (divide by teams for the average). Weeks without projections (bp 0) are left out. A friend built later in the same
-    batch run shows up from the next build on."""
+    """Bench Press lineup efficiency over every tracked person's teams (everyone with saved recaps in data/recaps/,
+    i.e. batch_users): {weeks: {w: {bp, eff, teams}}, teams: [{user, team, league, weeks: {w: [bp, eff]}}]}. bp/eff in weeks
+    are sums of per-team percentages (divide by teams for the average). Weeks without projections (bp 0) are left
+    out. batchbenchpress.py builds the owner last, so everyone's latest week is in."""
     root = os.path.join(data_dir, "recaps")
-    weeks = {}
+    weeks, teams = {}, []
     for tag in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+        mine = {}
         for w in range(1, 23):
             d = load(data_dir, tag, season, w)
-            for r in ((d or {}).get("leagues") or {}).values():
+            for lid, r in ((d or {}).get("leagues") or {}).items():
                 if not r or not (r.get("bp") or {}).get("pts"):
                     continue
                 x = weeks.setdefault(str(w), {"bp": 0.0, "eff": 0.0, "teams": 0})
                 x["bp"] = round(x["bp"] + r["bp"]["eff"], 2)
                 x["eff"] = round(x["eff"] + r["eff"], 2)
                 x["teams"] += 1
-    return {"weeks": weeks}
+                t = mine.setdefault(lid, {"user": tag, "team": "", "league": "", "weeks": {}})
+                t["league"] = r.get("league") or t["league"]
+                t["team"] = next((e["team"] for e in r.get("teams") or [] if e.get("me")), t["team"])
+                t["weeks"][str(w)] = [r["bp"]["eff"], r["eff"]]
+        teams += list(mine.values())
+    return {"weeks": weeks, "teams": teams}

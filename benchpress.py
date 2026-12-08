@@ -576,6 +576,8 @@ def main():
                 print("  ! week %d recap for %s failed: %s" % (w, short, e))
                 if saved and lid in saved["leagues"]:
                     recap_new[w][lid] = saved["leagues"][lid]
+            if recap_new[w].get(lid):  # the league's Sleeper name, for the owner's Admin Stats team list
+                recap_new[w][lid].setdefault("league", lg.get("name") or "")
 
         # ---- fantasy opponent ---------------------------------------------------------
         opp_info = None
