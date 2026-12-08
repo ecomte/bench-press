@@ -401,7 +401,7 @@ function render() {
   }).join("") + (() => {
     const t = seasonEff(DATA.leagues.map(l => l.id));
     return t ? '<div class="toteff">Season efficiency <b class="' + effCls(t.eff, t.avg) + '">' + t.eff.toFixed(1) + '%</b> · across ' +
-      (t.leagues === 1 ? 'your league' : t.leagues + ' leagues') + ' · ' + t.n + ' league-weeks</div>' : "";
+      (t.leagues === 1 ? 'your league' : t.leagues + ' leagues') + ' · ' + t.n + ' total matchups</div>' : "";
   })();
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.id; store.set("tab", tab); render(); });
 
@@ -515,16 +515,21 @@ function recapOf(w, id) {
   if (!RECAPS || String(RECAPS.season) !== String(DATA.season)) return null;
   return ((RECAPS.weeks || {})[w] || {})[id] || null;
 }
-// efficiency colors: always red under 68%. With a league average to compare against: green at or above it, orange
-// below it. Without one: green at 75%+, orange 68-74.9%.
+// efficiency colors (BP-37). With a league average to compare against, the bands follow that average, since shallow
+// benches make high efficiency easy: green at avg - 2.5 or better (but never needing more than the average itself,
+// and never below 75%), red under avg - 7.5 (never below 68%), orange in between. Leagues averaging 75% or less
+// keep the old bands (green at or above the average, red under 68%); a league averaging 87.5% gets green 85%+,
+// orange 80-84.9%, red under 80%. Without an average: green at 75%+, orange 68-74.9%, red under 68%.
 function effCls(v, avg) {
   if (v == null || isNaN(v)) return "";
-  if (v < 68) return "e-low";
-  if (avg != null && !isNaN(avg)) return v >= avg ? "e-good" : "e-mid";
-  return v >= 75 ? "e-good" : "e-mid";
+  const has = avg != null && !isNaN(avg);
+  const green = has ? Math.min(avg, Math.max(75, avg - 2.5)) : 75;
+  const red = has ? Math.max(68, avg - 7.5) : 68;
+  if (v < red) return "e-low";
+  return v >= green ? "e-good" : "e-mid";
 }
 function effSpan(v, txt, avg) { return '<span class="' + effCls(+v, avg) + '">' + (txt != null ? txt : v + "%") + '</span>'; }
-// season efficiency from the recaps: one league, or every league on the page (average of every finished league-week).
+// season efficiency from the recaps: one league, or every league on the page (average of every finished matchup).
 // Empty for pages with no recaps (live/?u= pages, or before the first week is over).
 function seasonEff(ids) {
   if (!RECAPS || String(RECAPS.season) !== String(DATA.season)) return null;
