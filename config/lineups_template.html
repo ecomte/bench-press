@@ -119,7 +119,7 @@ h1 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-un
 .who .ln{font:12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .ln b{color:var(--ink);font-weight:500}
 .who .nt{font-size:12px;color:var(--warn);margin-top:2px}
-.who .nt .feast{color:var(--good)} .who .nt .hold{color:var(--hold)}
+.who .nt .feast{color:var(--good)} .who .nt .hold{color:var(--hold)} .who .nt .down{color:var(--bad)}
 .who .rp{font-size:12px;color:var(--accent);margin-top:2px}
 .who .as{font-size:12px;color:var(--call);margin-top:2px}
 .who .as.dim{color:var(--dim)}
@@ -144,10 +144,60 @@ footer{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-
 .ver{font:11px/1.6 var(--mono);color:var(--dim);margin-top:8px}
 .ver a{color:var(--accent)}
 .tip .tag{margin-bottom:6px}
+/* week recap: two buttons above the scoreboard, and the recap itself in a pop-up */
+.rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rbtns button{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:6px 14px;font:600 13px var(--body);cursor:pointer}
+.rbtns button:hover{background:rgba(242,163,58,.12)}
+.rbtns button svg{width:14px;height:14px}
+dialog.recap{width:min(720px,calc(100vw - 16px));max-height:min(92vh,980px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+dialog.recap:focus{outline:none}
+.rc .x:focus:not(:focus-visible){outline:none}
+dialog.recap::backdrop{background:rgba(5,8,14,.72)}
+.rc{display:flex;flex-direction:column;gap:14px;padding:18px 18px 22px}
+.rc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rc .top h3{font:800 32px/1 var(--display);text-transform:uppercase;margin:6px 0 4px}
+.rc .top .vs{font-size:14px;color:var(--muted)}
+.rc .res.W{color:var(--good)} .rc .res.L{color:var(--bad)} .rc .res.T{color:var(--warn)}
+.rc .x{background:var(--row2);border:0;color:var(--ink);width:34px;height:34px;border-radius:50%;font:600 18px/34px var(--body);cursor:pointer;flex:none}
+.rc .sect{margin:4px 0 -6px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile .k{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile .v{font:800 30px/1.1 var(--display)}
+.tile .s{font-size:12px;color:var(--muted)}
+.rnotes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rnotes li{background:var(--panel);border-left:3px solid var(--info);border-radius:6px;padding:8px 12px;font-size:14px}
+.rnotes li.good,.rnotes li.hot{border-color:var(--good)} .rnotes li.told{border-color:var(--warn)} .rnotes li.told .lv{color:var(--warn)} .rnotes li.bad{border-color:var(--bad)} .rnotes li.miss{border-color:var(--call)} .rnotes li.cold{border-color:var(--hold)}
+.rnotes .lv{font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+.rnotes li.good .lv,.rnotes li.hot .lv{color:var(--good)} .rnotes li.bad .lv{color:var(--bad)} .rnotes li.miss .lv{color:var(--call)} .rnotes li.cold .lv{color:var(--hold)} .rnotes li.info .lv{color:var(--info)}
+.pts .diff{font:600 11px var(--mono)}
+.diff.up{color:var(--good)} .diff.down{color:var(--bad)}
+.tagb{display:inline-block;font:700 10px/16px var(--body);padding:0 5px;border-radius:4px;margin-left:6px;vertical-align:2px;background:rgba(60,207,142,.18);color:var(--good)}
+.lgt{width:100%;border-collapse:collapse;font-size:13px}
+.lgt td{padding:6px 10px;border-bottom:1px solid var(--line)}
+.lgt tr:last-child td{border-bottom:0}
+.lgt td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.lgt tr.me td{color:var(--accent);font-weight:700}
+.lgt .bar{height:6px;border-radius:3px;background:var(--row2);min-width:50px;position:relative;overflow:hidden}
+.lgt .bar span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--muted)}
+.lgt tr.me .bar span{background:var(--accent)}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart .lg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:0 0 6px 4px}
+.chart .lg i{display:inline-block;width:16px;height:0;border-top:2px solid var(--accent);vertical-align:3px;margin-right:5px}
+.chart .lg i.avg{border-top:2px dashed var(--muted)}
+.chart .tt{position:absolute;pointer-events:none;background:var(--row2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12px/1.4 var(--mono);white-space:nowrap;transform:translateX(-50%)}
+.chart .tt[hidden]{display:none}
+.rc .legend{margin:0}
 .tip a{color:var(--accent);font-weight:600}
 @media (max-width:520px){
   h1{font-size:42px}
   .prow{grid-template-columns:38px 34px minmax(0,1fr) auto;gap:9px;padding:10px 12px}
+  .rc{padding:14px 12px 18px}
+  .tile{padding:8px 9px}
+  .tile .v{font-size:24px}
+  .rc .top h3,.rc .res{font-size:26px}
   .prow .av{width:34px;height:34px;font-size:12px}
   .board .side .n{font-size:28px}
   .who .nm,.who .ln{white-space:normal}
@@ -173,11 +223,15 @@ footer{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-
     <p class="sub">This page was built purely out of love and passion for the game. If you feel like showing appreciation, Venmo E at <a href="https://venmo.com/u/EComte" target="_blank" rel="noopener">@EComte</a>.</p>
   </section>
   <footer id="foot"></footer>
+  <dialog class="recap" id="recap" aria-label="Week recap" tabindex="-1"></dialog>
   <div class="ver"><!--__VERSION__--></div>
 </div>
 <!--__LIVE__-->
 <script>
 let DATA = /*__DATA__*/null;
+// Week recaps from the Python build (data/recaps/): {season, weeks: {week: {league id: recap}}, trend: {league id: [...]}}.
+// Kept apart from DATA, which the Refresh button replaces with a live build that has no recaps.
+const RECAPS = /*__RECAPS__*/null;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {
@@ -211,8 +265,10 @@ function muChip(p) {
   return '<span class="mu ' + cls + '" title="Defense toughness rank ' + p.rank + ' of ' + p.of + ' (1 = toughest)">' + esc(p.matchup) + '</span>';
 }
 // W Feast notes in green, tough-D notes in darker orange; the rest keep the yellow
+// hurt teammates: more work for this player in green, a QB losing a top target (or a player losing his QB) in red
 function noteHtml(n) {
-  const cls = /^W Feast:/.test(n) ? "feast" : /^Handles tough Ds/.test(n) ? "hold" : "";
+  const cls = /^(W Feast:|More carries:|More targets:)/.test(n) ? "feast" : /^Handles tough Ds/.test(n) ? "hold"
+    : /^(Fewer weapons:|His QB )/.test(n) ? "down" : "";
   return cls ? '<span class="' + cls + '">' + esc(n) + "</span>" : esc(n);
 }
 function row(slot, label, p, opts) {
@@ -333,7 +389,7 @@ function render() {
   const o = L.opponent;
   const myProj = mode === "rec" ? L.proj_rec : mode === "sleeper" ? L.proj_rec_sleeper : L.proj_cur;
   let h = '<div class="head"><h2>' + esc(L.name) + '</h2><div class="fmt">' + esc(L.format) + '</div>' +
-    '<div class="me">' + esc(L.team_name) + ' · ' + esc(L.record) + ' · ' + L.pf + ' PF</div></div>';
+    '<div class="me">' + esc(L.team_name) + ' · ' + esc(L.record) + ' · ' + L.pf + ' PF</div>' + recapButtons(L) + '</div>';
   // Once any game in the matchup has started, the big numbers are real points so far
   // and the projected final (real points + projections for players yet to play) sits underneath.
   const started = L.any_locked || !!(o && o.started);
@@ -413,7 +469,7 @@ function render() {
   }
   h += '<p class="legend">Big number = projected points with this league\'s scoring. "Adj" moves Sleeper\'s projection ' +
     (DATA.matchup_weight * 100).toFixed(0) + '% of the way toward what the opposing defense usually gives up to that position. ' +
-    '<span style="color:var(--good)">W Feast</span> spots (the 3 easiest defenses vs a position) get an extra boost on top, and <span style="color:var(--hold)">players who\'ve handled tough defenses</span> better than most get part of a tough-matchup penalty waived; the player notes say when. ' +
+    '<span style="color:var(--good)">W Feast</span> marks players facing one of the 3 easiest defenses vs their position (a label only; the extra boost is off unless easy_matchup_boost is set), and <span style="color:var(--hold)">players who\'ve handled tough defenses</span> better than most get part of a tough-matchup penalty waived; the player notes say when. ' +
     'Matchup tag: <span class="mu tough">red = top-8 toughest</span> <span class="mu easy">green = top-8 easiest</span>. ' +
     '<span style="color:var(--return)">Return watch</span> flags a bench or IR player who is Out right now but still has a Sleeper projection higher than one of your starters, so he may be cleared by kickoff. ' +
     '<span style="color:var(--warn)">Defense check</span> warns when your defense is one of the 8 worst this season or faces one of the 8 toughest offenses for defenses, so you can consider swapping it. ' +
@@ -421,10 +477,197 @@ function render() {
     'Orange rows are changes from your current Sleeper lineup. <span style="color:var(--good)">Green numbers</span> are real points from games already played (FINAL) or in progress (LIVE), with the projection underneath. Those players are locked, so they\'re never moved. ' +
     'Auto-subs: Sleeper doesn\'t flag them for outside apps. After a starter\'s game, Sleeper swaps the auto-sub into the lineup, and from then on the sub simply shows up here as a regular starter in that slot, with the points counted.</p>';
   $("#panel").innerHTML = h;
-  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { mode = b.dataset.m; store.set("mode", mode); render(); });
+  document.querySelectorAll("#panel .seg button").forEach(b => b.onclick = () => { mode = b.dataset.m; store.set("mode", mode); render(); });
+  document.querySelectorAll(".rbtns button").forEach(b => b.onclick = () => openRecap(+b.dataset.rw, L.id));
   $("#foot").textContent = "Read-only: Sleeper's API can't change lineups, so make swaps in the app" +
     (window.BenchPress ? " and refresh Bench Press to view updated lineups." : ". Re-run python3 benchpress.py to refresh.");
 }
+
+// ---- Week recap (BP-32) -------------------------------------------------------------------------
+// Built by the Python run once every game of a week is final (recap.py). "Previous Week Recap" opens the
+// week before the one on screen; the "Week N Recap" button only shows once week N is over and its recap exists.
+function ord(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function recapOf(w, id) {
+  if (!RECAPS || String(RECAPS.season) !== String(DATA.season)) return null;
+  return ((RECAPS.weeks || {})[w] || {})[id] || null;
+}
+const RC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>';
+function recapButtons(L) {
+  const w = DATA.week, prev = recapOf(w - 1, L.id), cur = recapOf(w, L.id);
+  if (!prev && !cur) return "";
+  return '<div class="rbtns">' +
+    (prev ? '<button type="button" data-rw="' + (w - 1) + '" title="Week ' + (w - 1) + ' recap">' + RC_ICON + 'Previous Week Recap</button>' : '') +
+    (cur ? '<button type="button" data-rw="' + w + '" title="Week ' + w + ' recap">' + RC_ICON + 'Week ' + w + ' Recap</button>' : '') + '</div>';
+}
+
+let recapTab = store.get("recapTab", "summary");
+let recapAt = null;
+function openRecap(w, id) {
+  recapAt = { w, id };
+  drawRecap();
+  const d = $("#recap");
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+  d.focus();  // focus the pop-up itself, so the × doesn't open looking pressed (keyboard Tab still reaches it)
+  d.scrollTop = 0;
+}
+function closeRecap() { const d = $("#recap"); if (d.close) d.close(); else d.removeAttribute("open"); }
+
+const f1 = x => (+x || 0).toFixed(1);
+function rcRow(slot, label, e, best) {
+  if (!e) return '<div class="prow"><div class="slot ' + esc(slot) + '">' + esc(label) + '</div>' + avatar(null) +
+    '<div class="who"><div class="nm" style="color:var(--bad)">Empty</div></div><div></div></div>';
+  const diff = (+e.pts || 0) - (+e.adj || 0);  // zeros are left out of the saved recap
+  const game = e.opp ? (e.home ? "vs " : "@ ") + e.opp : "no game";
+  return '<div class="prow' + (best ? " changed" : "") + '"><div class="slot ' + esc(slot) + '">' + esc(label) + '</div>' + avatar(e) +
+    '<div class="who"><div class="nm">' + esc(e.name) + (best ? '<span class="tagb" title="In your best possible lineup">SHOULD START</span>' : '') + '</div>' +
+    '<div class="ln"><b>' + esc(e.pos) + ' · ' + esc(e.team || "FA") + '</b>  ' + esc(game) + '</div>' +
+    (e.mu ? '<div style="margin-top:3px">' + muChip({ rank: e.rank, of: e.of, matchup: e.mu }) + '</div>' : '') + '</div>' +
+    '<div class="pts"><div class="big">' + f1(e.pts) + '</div><div class="sm">BP ' + f1(e.adj) + '</div><div class="sm">Sleeper ' + f1(e.sl) + '</div>' +
+    '<div class="diff ' + (diff >= 0 ? "up" : "down") + '">' + (diff >= 0 ? "+" : "") + f1(diff) + ' vs BP</div></div></div>';
+}
+function rcNotes(list, labels) {
+  return '<ul class="rnotes">' + list.map(n => '<li class="' + n.k + '"><span class="lv">' + (labels[n.k] || "Note") + '</span>' + esc(n.t) + '</li>').join("") + '</ul>';
+}
+
+// Running efficiency: yours (solid, accent) and the league average (dashed), one point per finished week.
+function effChart(trend, sel) {
+  if (!trend.length) return "";
+  const W = 640, H = 210, l = 40, r = 14, t = 12, b = 28;
+  const vals = trend.flatMap(p => [p.eff, p.avg]);
+  const lo = Math.max(0, Math.min(80, Math.floor((Math.min(...vals) - 4) / 10) * 10));
+  const w0 = trend[0].w, w1 = trend[trend.length - 1].w;
+  const x = w => l + (w1 === w0 ? (W - l - r) / 2 : (w - w0) / (w1 - w0) * (W - l - r));
+  const y = v => t + (100 - v) / (100 - lo) * (H - t - b);
+  let g = "";
+  for (let v = lo; v <= 100; v += (100 - lo) / 4) {
+    g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)" stroke-width="1"/>' +
+      '<text x="' + (l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="var(--muted)" font-size="11" font-family="var(--mono)">' + Math.round(v) + '%</text>';
+  }
+  trend.forEach(p => g += '<text x="' + x(p.w) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + (p.w === sel ? "var(--ink)" : "var(--muted)") + '" font-size="11" font-family="var(--mono)">' + p.w + '</text>');
+  const path = k => trend.map((p, i) => (i ? "L" : "M") + x(p.w).toFixed(1) + " " + y(p[k]).toFixed(1)).join(" ");
+  g += '<path d="' + path("avg") + '" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>';
+  g += '<path d="' + path("eff") + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>';
+  trend.forEach(p => g += '<circle cx="' + x(p.w) + '" cy="' + y(p.eff) + '" r="' + (p.w === sel ? 6 : 4) + '" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>');
+  return '<div class="chart" id="effChart"><div class="lg"><span><i></i>You</span><span><i class="avg"></i>League average</span></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lineup efficiency by week: ' +
+    trend.map(p => "week " + p.w + " " + p.eff + "%").join(", ") + '">' + g +
+    '<rect id="effHit" x="' + l + '" y="0" width="' + (W - l - r) + '" height="' + H + '" fill="transparent"/></svg>' +
+    '<div class="tt" id="effTip" hidden></div></div>';
+}
+function wireChart(trend) {
+  const box = $("#effChart");
+  if (!box) return;
+  const svg = box.querySelector("svg"), tip = $("#effTip");
+  const w0 = trend[0].w, w1 = trend[trend.length - 1].w;
+  const show = ev => {
+    const rc = svg.getBoundingClientRect(), sx = 640 / rc.width;
+    const vx = (ev.clientX - rc.left) * sx;
+    const frac = w1 === w0 ? 0 : (vx - 40) / (640 - 40 - 14);
+    const wk = Math.round(w0 + frac * (w1 - w0));
+    const p = trend.reduce((a, q) => Math.abs(q.w - wk) < Math.abs(a.w - wk) ? q : a, trend[0]);
+    const px = (w1 === w0 ? 0.5 : (p.w - w0) / (w1 - w0)) * (640 - 54) + 40;
+    tip.innerHTML = '<b>Week ' + p.w + '</b>' + (p.res ? " · " + p.res : "") + '<br>You ' + p.eff + '% (' + f1(p.pts) + ' of ' + f1(p.opt) + ')<br>League avg ' + p.avg + '%';
+    tip.style.left = (px / sx + (svg.getBoundingClientRect().left - box.getBoundingClientRect().left)) + "px";
+    tip.style.top = "40px";
+    tip.hidden = false;
+  };
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", () => tip.hidden = true);
+}
+
+function drawRecap() {
+  const { w, id } = recapAt, r = recapOf(w, id), d = $("#recap");
+  const L = DATA.leagues.find(l => l.id === id) || { short: "" };
+  if (!r) { d.innerHTML = '<div class="rc"><p>No recap for week ' + w + '.</p></div>'; return; }
+  const resWord = { W: "Won", L: "Lost", T: "Tied" }[r.res] || "Final";
+  let h = '<div class="rc"><div class="top"><div><div class="eyebrow">Week ' + w + ' Recap · ' + esc(L.short) + '</div>' +
+    '<h3><span class="res ' + (r.res || "") + '">' + resWord + '</span> ' + f1(r.pts) + (r.opp ? ' – ' + f1(r.opp.pts) : '') + '</h3>' +
+    '<div class="vs">' + (r.opp ? 'vs ' + esc(r.opp.team) + (r.opp.owner && r.opp.owner !== r.opp.team ? ' (' + esc(r.opp.owner) + ')' : '') : 'No matchup this week') + '</div></div>' +
+    '<button class="x" type="button" aria-label="Close recap">×</button></div>';
+  const tabs = [["summary", "Summary"], ["players", "Players"], ["trends", "Trends"]];
+  if (!tabs.some(t => t[0] === recapTab)) recapTab = "summary";
+  h += '<div class="seg" role="tablist">' + tabs.map(t => '<button type="button" role="tab" data-rt="' + t[0] + '" aria-pressed="' + (recapTab === t[0]) + '">' + t[1] + '</button>').join("") + '</div>';
+  const lg = r.lg || {};
+  const trend = ((RECAPS.trend || {})[id] || []).filter(p => p.w <= w);
+
+  if (recapTab === "summary") {
+    // Bench Press lineup: how the lineup Bench Press recommended would have done, as a share of the best possible
+    const bpw = trend.filter(p => p.bp > 0);  // weeks Sleeper had projections for
+    const bpSeason = bpw.length ? (bpw.reduce((a, p) => a + p.bp, 0) / bpw.length).toFixed(1) + "%" : "–";
+    h += '<div class="tiles">' +
+      '<div class="tile"><div class="k">Efficiency</div><div class="v">' + r.eff + '%</div><div class="s">' + ord(lg.eff_rank) + ' of ' + lg.n + ' managers · league avg ' + lg.avg_eff + '%</div></div>' +
+      '<div class="tile"><div class="k">Max possible</div><div class="v">' + f1(r.opt) + '</div><div class="s">' + (r.left > 0.05 ? f1(r.left) + ' points left on the bench' : 'You started the best lineup') + '</div></div>' +
+      '<div class="tile"><div class="k">Points</div><div class="v">' + f1(r.pts) + '</div><div class="s">' + ord(lg.pts_rank) + '-highest of ' + lg.n + ' · top ' + f1(lg.top_pts) + '</div></div></div>';
+    // Bench Press Stats: efficiency of the lineup Bench Press recommended, this week and averaged over the season
+    if (r.bp && r.bp.pts > 0) {
+      const myAvg = bpw.length ? (bpw.reduce((a, p) => a + p.eff, 0) / bpw.length).toFixed(1) + "%" : "–";
+      h += '<div class="sect"><span>Bench Press Stats</span></div><div class="tiles two">' +
+        '<div class="tile"><div class="k">Bench Press lineup</div><div class="v" style="color:var(--accent)">' + r.bp.eff + '%</div><div class="s">' +
+          f1(r.bp.pts) + ' pts if you\'d followed it · you scored ' + f1(r.pts) + ' (' + r.eff + '%)</div></div>' +
+        '<div class="tile"><div class="k">Season Bench Press lineup</div><div class="v" style="color:var(--accent)">' + bpSeason + '</div><div class="s">' +
+          'average over ' + bpw.length + ' week' + (bpw.length === 1 ? '' : 's') + ' in this league · your lineups averaged ' + myAvg + '</div></div></div>';
+    }
+    // Admin Stats (only the owner's page gets RECAPS.admin): Bench Press lineup efficiency averaged over every team of
+    // every tracked user, this week and over the season
+    const adm = RECAPS.admin;
+    if (adm) {
+      const aw = (adm.weeks || {})[w];
+      const tot = Object.entries(adm.weeks || {}).filter(([k]) => +k <= w).reduce((t, [, x]) => ({ bp: t.bp + x.bp, eff: t.eff + x.eff, n: t.n + x.teams }), { bp: 0, eff: 0, n: 0 });
+      const av = (sum, n) => n ? (sum / n).toFixed(1) + "%" : "–";
+      h += '<div class="sect"><span>Admin Stats</span></div><div class="tiles two">' +
+        '<div class="tile"><div class="k">All teams: Bench Press lineup</div><div class="v" style="color:var(--accent)">' + (aw ? av(aw.bp, aw.teams) : '–') + '</div><div class="s">' +
+          (aw ? 'week ' + w + ', average of ' + aw.teams + ' tracked teams · their lineups averaged ' + av(aw.eff, aw.teams) : 'Not built yet') + '</div></div>' +
+        '<div class="tile"><div class="k">All teams: season Bench Press lineup</div><div class="v" style="color:var(--accent)">' + av(tot.bp, tot.n) + '</div><div class="s">' +
+          (tot.n ? 'average of ' + tot.n + ' team-weeks through week ' + w + ' · their lineups averaged ' + av(tot.eff, tot.n) : 'Not built yet') + '</div></div></div>';
+    }
+    h += '<div class="sect"><span>Bench players who outscored starters</span><span>' + r.beat.length + '</span></div>';
+    h += r.beat.length
+      ? rcNotes(r.beat.map(x => ({ k: "bad", t: x.b + " scored " + f1(x.bp) + " on your bench, " + f1(x.gain) + " more than " + x.s + " (" + f1(x.sp) + ") at " + x.slot + "." })), { bad: "Bench" })
+      : rcNotes([{ k: "good", t: "No bench player outscored a starter he could have replaced." }], { good: "Clean" });
+    const notes = r.notes.slice();
+    // grouped: Nice, then Told Ya, then Ouch, then Missed call (each group keeps its own order)
+    const rank = { good: 0, told: 1, bad: 2, miss: 3, info: 4 };
+    notes.sort((a, b) => (rank[a.k] ?? 9) - (rank[b.k] ?? 9));
+    h += '<div class="sect"><span>Notes</span></div>' + rcNotes(notes, { good: "Nice", told: "Told Ya", bad: "Ouch", miss: "Missed call", info: "Note" });
+    h += '<div class="sect"><span>League efficiency this week</span></div><div class="card"><table class="lgt">' +
+      (r.teams || []).map((t, i) => '<tr class="' + (t.me ? "me" : "") + '"><td class="n">' + (i + 1) + '</td><td>' + esc(t.team) + '</td>' +
+        '<td style="width:30%"><div class="bar"><span style="width:' + t.eff + '%"></span></div></td><td class="n">' + t.eff + '%</td><td class="n">' + f1(t.pts) + '</td></tr>').join("") +
+      '</table></div>';
+    h += '<p class="legend">Efficiency = your points ÷ the most you could have scored with the best legal lineup from your roster that week (bench included, taxi squad left out). 100% means you started the best lineup. Bench Press lineup = the same efficiency (and points) for the lineup Bench Press recommended, rebuilt from that week\'s projections; season = average of the weeks so far in this league. Told Ya = a player Bench Press said to start who sat on your bench and outscored the starter he\'d have replaced.</p>';
+  } else if (recapTab === "players") {
+    h += '<div class="sect"><span>Starters</span><span>Points</span></div><div class="card">' + r.st.map(s => rcRow(s.slot, s.label, s.p, false)).join("") + '</div>';
+    h += '<div class="sect"><span>Bench</span><span>' + r.bn.length + '</span></div><div class="card">' +
+      (r.bn.length ? r.bn.map(e => rcRow("BN", "BN", e, e.best)).join("") : '<div class="prow"><div></div><div></div><div class="who"><div class="ln">Empty</div></div><div></div></div>') + '</div>';
+    h += '<p class="legend">Big number = real points in this league\'s scoring. BP = Bench Press\'s matchup-adjusted projection going into the week, Sleeper = Sleeper\'s own projection; the colored line is real minus BP. ' +
+      'Matchup tag = how that defense ranked against his position before the game: <span class="mu tough">red = top-8 toughest</span> <span class="mu easy">green = top-8 easiest</span>. ' +
+      '<span class="tagb">SHOULD START</span> marks bench players who were in your best possible lineup.</p>';
+  } else {
+    h += '<div class="sect"><span>Lineup efficiency by week</span></div>' + effChart(trend, w);
+    const tn = [];
+    if (trend.length) {
+      const avg = trend.reduce((a, p) => a + p.eff, 0) / trend.length;
+      const lgAvg = trend.reduce((a, p) => a + p.avg, 0) / trend.length;
+      const last = trend.slice(-3);
+      if (last.length === 3 && last[0].eff > last[1].eff && last[1].eff > last[2].eff) {
+        tn.push({ k: "bad", t: "Your efficiency has dropped 3 weeks in a row (" + last.map(p => p.eff + "%").join(" → ") + "). Time to pay closer attention to your lineup." });
+      } else if (last.length === 3 && last[0].eff < last[1].eff && last[1].eff < last[2].eff) {
+        tn.push({ k: "good", t: "Your efficiency has climbed 3 weeks in a row (" + last.map(p => p.eff + "%").join(" → ") + "). Keep it up." });
+      }
+      tn.push({ k: avg >= lgAvg ? "good" : "bad", t: "Season average " + avg.toFixed(1) + "% through week " + w + ", vs " + lgAvg.toFixed(1) + "% for the league." });
+    }
+    h += rcNotes(tn, { good: "Trend", bad: "Trend" });
+    h += '<div class="sect"><span>Hot and cold runs</span></div>' +
+      (r.trends.length ? rcNotes(r.trends, { hot: "Hot", cold: "Cold" }) : rcNotes([{ k: "info", t: "Nobody on your roster is on a notable hot or cold run." }], {}));
+    h += '<p class="legend">Hot = averaging at least 10 a game over his last 3, and 25% more than his season average. Cold = a starter averaging under two-thirds of his season average over his last 3.</p>';
+  }
+  d.innerHTML = h + '</div>';
+  d.querySelector(".x").onclick = closeRecap;
+  d.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { recapTab = b.dataset.rt; store.set("recapTab", recapTab); drawRecap(); });
+  if (recapTab === "trends" && trend.length) wireChart(trend);
+}
+// a tap on the dimmed backdrop (outside the recap) closes it
+document.addEventListener("click", ev => { const d = $("#recap"); if (d && ev.target === d) closeRecap(); });
 
 // Hosted copy only: benchpress.js rebuilds the page from live Sleeper data.
 function setupRefresh() {

@@ -1,8 +1,8 @@
 {
   "username": "EComte",
   "user_id": "588851403624067072",
-  "matchup_weight": 0.5,
-  "easy_matchup_boost": 0.3,
+  "matchup_weight": 0.1,
+  "easy_matchup_boost": 0.0,
   "easy_matchup_ranks": 3,
   "smash_alert_gap": 3.0,
   "return_watch_min": 5.0,

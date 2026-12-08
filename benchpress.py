@@ -46,6 +46,7 @@ sys.path.insert(0, os.path.join(HERE, "python-subscripts"))
 
 import analysis as A  # noqa: E402
 import history as H  # noqa: E402
+import recap as R  # noqa: E402
 import sleeper as S  # noqa: E402
 
 DATA = os.path.join(HERE, "data")  # everything a run writes; only data/history/ is tracked by git
@@ -171,6 +172,7 @@ def main():
     for pos in A.SKILL_POS:
         for row in dvp.get(pos, {}).values():
             row["easy"] = A.easy_bonus(row, EASY, EASY_RANKS)
+            row["feast"] = row["of"] - row["rank"] + 1 <= EASY_RANKS  # W Feast label, even with the boost off
 
     # Past seasons give players enough games against tough defenses to tell who holds up against
     # them. They come from data/history/stats/ in the repo (tools/stats_backfill.py), or from Sleeper
@@ -226,6 +228,43 @@ def main():
 
     owned = {}  # pid -> [league short names]
     out_leagues = []
+
+    # ---- week recaps: every finished week gets one, built once and kept in data/recaps/<user>/ ----
+    # Only the latest finished week is rebuilt each run (stat corrections). A run for another week
+    # (-w) only reads the saved ones.
+    done_weeks = [] if other_week else [w for w in sorted(weekly) if sched.week_complete(w)]
+    if not other_week and sched.week_complete(week) and live_list:  # the season's last week, once it's over
+        weekly_r = dict(weekly)
+        weekly_r[week] = live_list
+        done_weeks.append(week)
+    else:
+        weekly_r = weekly
+    recap_saved = {w: R.load(DATA, tag, season, w) for w in done_weeks}
+    recap_new = {w: {} for w in done_weeks}
+    recap_ctx = None
+    if done_weeks:
+        memo = {}
+
+        def dvp_before(w):
+            if ("dvp", w) not in memo:
+                d = A.defense_vs_position({x: v for x, v in weekly_r.items() if x < w})
+                for pos in A.SKILL_POS:
+                    for row in d.get(pos, {}).values():
+                        row["easy"] = A.easy_bonus(row, EASY, EASY_RANKS)
+                        row["feast"] = row["of"] - row["rank"] + 1 <= EASY_RANKS  # W Feast label, even with the boost off
+                memo[("dvp", w)] = d
+            return memo[("dvp", w)]
+
+        def proj_of(w):
+            if ("proj", w) not in memo:
+                memo[("proj", w)] = {r["player_id"]: r for r in S.week_projections(season, w) if r.get("player_id")}
+            return memo[("proj", w)]
+
+        r_logs = logs
+        if weekly_r is not weekly:
+            r_logs, _ = A.build_player_logs(weekly_r, dvp)
+        recap_ctx = {"players": players, "sched": sched, "weekly": weekly_r, "logs": r_logs, "tough": tough, "W": W,
+                     "dvp_before": dvp_before, "proj": proj_of, "matchups": S.matchups}
 
     for lg in leagues:
         lid = lg["league_id"]
@@ -297,8 +336,12 @@ def main():
                 for x in inj.get(team, {}).get("off", []):
                     if x["pos"] == "QB" and x["status"] in ("Out", "IR", "Doubtful", "PUP", "Sus"):
                         notes.append("His QB %s is %s" % (x["name"], x["status"]))
+            if gstate == "pre":  # hurt teammates: only useful before kickoff
+                notes += A.teammate_notes(pid, pos, team, inj)
             if easy and sleeper_pts:
                 notes.append("W Feast: %s, projection boosted %+d%%" % (A.matchup_text(pos, row), round(100 * (W * (mult - 1) + easy))))
+            elif row and row.get("feast") and sleeper_pts:  # boost turned off (easy_matchup_boost 0): the label stays
+                notes.append("W Feast: %s" % A.matchup_text(pos, row))
             if tp and row and row["mult"] < 1:
                 notes.append("Handles tough Ds better than most %ss" % pos)
             return {
@@ -521,6 +564,19 @@ def main():
                 ("added " + ", ".join(A.player_name(p, players.get(p)) for p in added)) if added else "",
                 ("; dropped " + ", ".join(A.player_name(p, players.get(p)) for p in dropped)) if dropped else "")})
 
+        # ---- week recaps for this league ------------------------------------------------
+        for w in done_weeks:
+            saved = recap_saved.get(w)
+            if saved and w != done_weeks[-1] and lid in saved["leagues"]:
+                recap_new[w][lid] = saved["leagues"][lid]
+                continue
+            try:
+                recap_new[w][lid] = R.league_week(w, lg, mine, rosters, users, slots, recap_ctx)
+            except Exception as e:  # a recap never stops the lineup page from building
+                print("  ! week %d recap for %s failed: %s" % (w, short, e))
+                if saved and lid in saved["leagues"]:
+                    recap_new[w][lid] = saved["leagues"][lid]
+
         # ---- fantasy opponent ---------------------------------------------------------
         opp_info = None
         if mine_mu and mine_mu.get("matchup_id") is not None:
@@ -600,6 +656,12 @@ def main():
     if not other_week:
         with open(snapshot_path, "w") as f:
             json.dump(new_snap, f)
+    for w, lw in recap_new.items():
+        if lw:
+            R.save(DATA, tag, season, w, lw)
+    recaps = R.page_blob(DATA, tag, season, [L["id"] for L in out_leagues], owner=not other)
+    if done_weeks:
+        print("Recaps: weeks %s" % ", ".join(sorted(recaps["weeks"], key=int)))
 
     # ---- ownership: remember whose rosters each player is on (one file per person) ----------
     owned_dir = os.path.join(DATA, "owned")
@@ -786,13 +848,13 @@ def main():
     if not other and os.path.exists(old_page):
         os.remove(old_page)
     with open(hpath, "w") as f:
-        f.write(render.page_html(payload))
+        f.write(render.page_html(payload, recaps=recaps))
     if args.site:
         # hosted copy: same page, photos come straight from sleepercdn.com, plus the Refresh button
         site_dir = os.path.join(os.path.abspath(args.site), tag)
         os.makedirs(site_dir, exist_ok=True)
         with open(os.path.join(site_dir, "index.html"), "w") as f:
-            f.write(render.page_html(payload, live=True))
+            f.write(render.page_html(payload, live=True, recaps=recaps))
         import sitedata
         scoring_keys = set(k for lg in leagues for k, v in (lg.get("scoring_settings") or {}).items() if v)
         sitedata.write(args.site, cfg, season, week, W, players, sched_raw, proj_list, live_list,
