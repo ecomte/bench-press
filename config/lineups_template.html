@@ -515,15 +515,14 @@ function recapOf(w, id) {
   if (!RECAPS || String(RECAPS.season) !== String(DATA.season)) return null;
   return ((RECAPS.weeks || {})[w] || {})[id] || null;
 }
-// efficiency colors (BP-37). With a league average to compare against, the bands follow that average, since shallow
-// benches make high efficiency easy: green at avg - 2.5 or better (but never needing more than the average itself,
-// and never below 75%), red under avg - 7.5 (never below 68%), orange in between. Leagues averaging 75% or less
-// keep the old bands (green at or above the average, red under 68%); a league averaging 87.5% gets green 85%+,
-// orange 80-84.9%, red under 80%. Without an average: green at 75%+, orange 68-74.9%, red under 68%.
+// efficiency colors (BP-37). With a league average to compare against: green at or above the average, red under
+// avg - 7.5 (never below 68%, since shallow benches make high efficiency easy), orange in between (anything under
+// the average is never green). Leagues averaging 75.5% or less keep red under 68%; a league averaging 87.5% gets
+// green 87.5%+, orange 80-87.4%, red under 80%. Without an average: green at 75%+, orange 68-74.9%, red under 68%.
 function effCls(v, avg) {
   if (v == null || isNaN(v)) return "";
   const has = avg != null && !isNaN(avg);
-  const green = has ? Math.min(avg, Math.max(75, avg - 2.5)) : 75;
+  const green = has ? avg : 75;
   const red = has ? Math.max(68, avg - 7.5) : 68;
   if (v < red) return "e-low";
   return v >= green ? "e-good" : "e-mid";
