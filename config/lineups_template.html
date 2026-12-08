@@ -163,6 +163,13 @@ dialog.recap::backdrop{background:rgba(5,8,14,.72)}
 .rc .res.W{color:var(--good)} .rc .res.L{color:var(--bad)} .rc .res.T{color:var(--warn)}
 .rc .x{background:var(--row2);border:0;color:var(--ink);width:34px;height:34px;border-radius:50%;font:600 18px/34px var(--body);cursor:pointer;flex:none}
 .rc .sect{margin:4px 0 -6px}
+.rc details.adm>summary{list-style:none;cursor:pointer;margin:4px 0 0}
+.rc details.adm>summary::-webkit-details-marker{display:none}
+.rc details.adm>summary .sect{margin:0}
+.rc details.adm>summary .sect span:first-child::before{content:"▸";display:inline-block;width:1.1em;transition:transform .15s}
+.rc details.adm[open]>summary .sect span:first-child::before{transform:rotate(90deg)}
+.rc details.adm[open]>summary{margin-bottom:10px}
+.rc details.adm .tiles{margin-bottom:10px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -658,7 +665,8 @@ function drawRecap() {
         return { user: t.user, team: t.team, league: t.league, n: ws.length, bp: avN(ws.reduce((a, x) => a + x[0], 0), ws.length), eff: avN(ws.reduce((a, x) => a + x[1], 0), ws.length) };
       }).filter(t => t.n).sort((a, b) => b.bp - a.bp);
       const users = new Set(tw.map(t => t.user)).size;
-      h += '<div class="sect"><span>Admin Stats</span><span>' + users + ' users · ' + tw.length + ' teams</span></div><div class="tiles two">' +
+      // collapsed by default (opens again collapsed each time the recap is drawn)
+      h += '<details class="adm"><summary><span class="sect"><span>Admin Stats</span><span>' + users + ' users · ' + tw.length + ' teams</span></span></summary><div class="tiles two">' +
         '<div class="tile"><div class="k">All teams: Bench Press lineup</div><div class="v ' + effCls(aw && avN(aw.bp, aw.teams)) + '">' + (aw ? (aw.bp / aw.teams).toFixed(1) + '%' : '–') + '</div><div class="s">' +
           (aw ? 'Bench Press lineup efficiency in week ' + w + ', averaged over ' + aw.teams + ' tracked teams' : 'Not built yet') + '</div></div>' +
         '<div class="tile"><div class="k">All teams: season Bench Press lineup</div><div class="v ' + effCls(avN(tot.bp, tot.n)) + '">' + (tot.n ? (tot.bp / tot.n).toFixed(1) + '%' : '–') + '</div><div class="s">' +
@@ -668,6 +676,7 @@ function drawRecap() {
           tw.map(t => '<tr><td>' + esc(t.team) + '<div style="font:11px var(--mono);color:var(--muted)">' + esc(t.user) + (t.league ? ' · ' + esc(t.league) : '') + '</div></td><td class="n">' + effSpan(t.bp, t.bp.toFixed(1) + '%') +
             '</td><td class="n">' + t.n + '</td></tr>').join("") + '</table></div>';
       }
+      h += '</details>';
     }
     h += '<div class="sect"><span>Bench players who outscored starters</span><span>' + r.beat.length + '</span></div>';
     h += r.beat.length
