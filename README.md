@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v2.2.0-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v2.2.1-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -33,6 +33,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 2.1.0 | Season lineup efficiency under the league buttons and under each team name, efficiency colors that compare you with the league average (red under 68%), green/red win and loss weeks on the recap chart, a single Projection per player in the recap, Admin Stats for every tracked team, and a subscriber note on pages without recaps (BP-34). |
 | 2.1.1 | Patch: the owner's Admin Stats in the week recap are collapsed by default; tap the heading to open them (BP-36). |
 | 2.2.0 | Efficiency colors scale with each league's average, so shallow-bench leagues need a higher efficiency for green (green within 2.5 points of the average, red more than 7.5 under); leagues averaging 75% or less keep the old colors. The season line under the league buttons now says "N total matchups" (BP-37). |
+| 2.2.1 | Patch: an efficiency under the league average is never green; green starts at the average, orange covers up to 7.5 points under it, and red stays more than 7.5 under or below 68% (BP-39). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
@@ -122,7 +123,7 @@ New in 2.0.0 (BP-32). Once a week is over, each league gets a recap of how your 
   - **Previous Week Recap** opens the week before the one on screen.
   - **Week N Recap** shows up only once week N is over and its recap exists. On the current week that's after the page has rolled over to the next week, so use the week buttons to go back to a finished week and see it there.
 - **Season efficiency** (BP-34): right under the league buttons, the page shows your season efficiency across all your leagues (the average of every finished matchup, shown as "N total matchups"), and under your team name in each league, that team's season efficiency next to the league average. Both come from the saved recaps, so they show up once the first week is over.
-- **Colors** (BP-34, scaled to the league in BP-37): where there's a league average to compare against (your efficiency, the Bench Press lineup, the season lines and the league efficiency table), the colors follow that average, because small benches make high efficiency easy. Green is anything within 2.5 points of the average or better (never needing more than the average itself, and never under 75%), red is more than 7.5 points under the average (and always under 68%), and orange is in between. So a deep league averaging 75% or less keeps the old bands (green at or above the average, red under 68%), while a 6-bench redraft league averaging 87.5% gets green at 85%+, orange 80-84.9% and red under 80%. Where there's no average (the Admin Stats and the league average itself), it's green at 75% or more, orange from 68% to 74.9% and red under 68%.
+- **Colors** (BP-34, scaled to the league in BP-37 and BP-39): where there's a league average to compare against (your efficiency, the Bench Press lineup, the season lines and the league efficiency table), green is at or above that average, and the red cutoff follows it, because small benches make high efficiency easy. Red is more than 7.5 points under the average (and always under 68%), and orange is anything else under the average. So a deep league averaging 75% or less keeps red under 68%, while a 6-bench redraft league averaging 87.5% gets green at 87.5%+, orange 80-87.4% and red under 80%. Where there's no average (the Admin Stats and the league average itself), it's green at 75% or more, orange from 68% to 74.9% and red under 68%.
 - Recaps come from the Python build only. The Refresh button doesn't rebuild them, and the page keeps them apart from the live lineup data, so a refresh doesn't wipe them. `live/?u=<name>` pages (anyone searched who isn't in `batch_users`) have no recaps, so they show no recap buttons and no season efficiency. Once a name is added to `batch_users`, the next build makes recaps for every finished week of the season, so the buttons and efficiency show up right away. Pages without recaps show a **Like what you see?** note at the bottom, under **Eating W's?**, saying subscribers get the recap and analytics features and to email E to be added.
 
 ### The recap pop-up
