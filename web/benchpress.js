@@ -94,6 +94,21 @@
 
   const SKILL_POS = ["QB", "RB", "WR", "TE"];
 
+  // teammate_notes() in analysis.py: hurt offensive teammates (RB out = more carries for the other RBs,
+  // top WR/TE out = more targets for the other receivers, fewer weapons for the QB)
+  function teammateNotes(pid, pos, team, inj) {
+    if (!team || !SKILL_POS.includes(pos)) return [];
+    const hurt = ((inj[team] || {}).off || []).filter(x => x.id !== pid && HURT.has(x.status));
+    const names = xs => xs.slice(0, 2).map(x => (x.base || x.pos) + " " + x.name + " (" + x.status + ")").join(", ");
+    const top = hurt.filter(x => (x.base === "WR" || x.base === "TE") && x.order === 1);
+    if (pos === "RB") {
+      const rbs = hurt.filter(x => x.base === "RB");
+      return rbs.length ? ["More carries: teammate " + names(rbs)] : [];
+    }
+    if (pos === "WR" || pos === "TE") return top.length ? ["More targets: teammate " + names(top)] : [];
+    return top.length ? ["Fewer weapons: " + names(top)] : [];
+  }
+
   // matchup_mult() in analysis.py: a tough-matchup penalty, partly waived for players who hold up
   function matchupMult(row, hold) {
     let mult = row ? row.mult : 1.0;
@@ -480,9 +495,12 @@
             if (x.pos === "QB" && HURT.has(x.status)) notes.push("His QB " + x.name + " is " + x.status);
           }
         }
+        if (gstate === "pre") notes.push(...teammateNotes(pid, pos, team, inj));  // hurt teammates: only useful before kickoff
         if (easy && sleeperPts) {
           const pct = pyRound(100 * (W * (mult - 1) + easy), 0);
           notes.push("W Feast: " + matchupText(pos, row) + ", projection boosted " + (pct >= 0 ? "+" : "") + pct + "%");
+        } else if (row && row.feast && sleeperPts) {
+          notes.push("W Feast: " + matchupText(pos, row));  // boost turned off (easy_matchup_boost 0): the label stays
         }
         if (tp && row && row.mult < 1) {
           notes.push("Handles tough Ds better than most " + pos + "s");

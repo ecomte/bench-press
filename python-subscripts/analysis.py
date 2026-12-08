@@ -407,11 +407,43 @@ def team_injuries(players):
         order = p.get("depth_chart_order")
         pos = p.get("position")
         dpos = p.get("depth_chart_position") or pos
-        entry = {"id": pid, "name": player_name(pid, p), "pos": dpos or pos, "status": st}
+        # pos: depth chart spot (LWR, SWR, ...); base: his real position, for the teammate notes
+        entry = {"id": pid, "name": player_name(pid, p), "pos": dpos or pos, "base": pos, "order": order, "status": st}
         if pos in DEF_POSITIONS and order == 1:
             out[team]["def"].append(entry)
         elif pos in ("QB", "RB", "WR", "TE") and order in (1, 2) and (pos != "QB" or order == 1):
             out[team]["off"].append(entry)
+    return out
+
+
+# injury tags that keep a teammate off the field (or nearly): the teammate notes only count these
+HURT_STATUSES = {"Out", "IR", "Doubtful", "PUP", "Sus"}
+
+
+def teammate_notes(pid, pos, team, inj):
+    """Notes about hurt offensive teammates that change a player's outlook. Positive: a fellow RB out
+    means more carries; a top WR or TE out means more targets for the other receivers. Negative: a
+    QB losing his top WR or TE. (A receiver or back losing his QB is the older "His QB" note.)"""
+    if not team or pos not in SKILL_POS:
+        return []
+    hurt = [x for x in inj.get(team, {}).get("off", []) if x["id"] != pid and x["status"] in HURT_STATUSES]
+    out = []
+
+    def names(xs):
+        return ", ".join("%s %s (%s)" % (x.get("base") or x["pos"], x["name"], x["status"]) for x in xs[:2])
+
+    if pos == "RB":
+        rbs = [x for x in hurt if x.get("base") == "RB"]
+        if rbs:
+            out.append("More carries: teammate " + names(rbs))
+    elif pos in ("WR", "TE"):
+        rec = [x for x in hurt if x.get("base") in ("WR", "TE") and x.get("order") == 1]
+        if rec:
+            out.append("More targets: teammate " + names(rec))
+    elif pos == "QB":
+        rec = [x for x in hurt if x.get("base") in ("WR", "TE") and x.get("order") == 1]
+        if rec:
+            out.append("Fewer weapons: " + names(rec))
     return out
 
 
