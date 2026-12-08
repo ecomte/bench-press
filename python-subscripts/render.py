@@ -110,8 +110,10 @@ def version_html():
     return ver + "Copyright &copy; 2026 E Comte"
 
 
-def page_html(d, live=False):
-    """live=True: the hosted copy, which loads ../benchpress.js and gets a Refresh button."""
+def page_html(d, live=False, recaps=None):
+    """live=True: the hosted copy, which loads ../benchpress.js and gets a Refresh button.
+    recaps: recap.page_blob() for the week recap buttons. It's kept apart from the page data because
+    the Refresh button replaces that with a live build, and recaps only come from the Python build."""
     with open(os.path.join(ROOT, "config", "lineups_template.html")) as f:
         tpl = f.read()
     blob = json.dumps(d).replace("</", "<\\/")
@@ -120,6 +122,8 @@ def page_html(d, live=False):
         # hosted pages live at <site>/<user>/ and <site>/live/, so ../ is the landing page
         tpl = tpl.replace("<h1>Bench <span>Press</span></h1>", '<h1><a href="../" title="Back to search">Bench <span>Press</span></a></h1>')
     tpl = tpl.replace("<!--__VERSION__-->", version_html())
+    if recaps and recaps.get("weeks"):
+        tpl = tpl.replace("/*__RECAPS__*/null", json.dumps(recaps, separators=(",", ":")).replace("</", "<\\/"))
     return tpl.replace("/*__DATA__*/null", blob)
 
 

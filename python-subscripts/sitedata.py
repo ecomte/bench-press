@@ -58,7 +58,7 @@ def write(site, cfg, season, week, matchup_weight, players, schedule, proj_list,
         "league_order": cfg.get("league_order") or [],
         "ignore_leagues": cfg.get("ignore_leagues") or [],
         "scoring_keys": sorted(keys),
-        "dvp": {pos: {t: dict({"rank": r["rank"], "of": r["of"], "mult": r["mult"]}, **({"easy": r["easy"]} if r.get("easy") else {}))
+        "dvp": {pos: {t: dict({"rank": r["rank"], "of": r["of"], "mult": r["mult"]}, **({"easy": r["easy"]} if r.get("easy") else {}), **({"feast": 1} if r.get("feast") else {}))
                       for t, r in rows.items()}
                 for pos, rows in dvp.items() if not pos.startswith("_")},
         "smash_gap": float(cfg.get("smash_alert_gap", 3.0)),
