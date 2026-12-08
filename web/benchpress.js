@@ -514,7 +514,7 @@
           date: game ? game.date : null,
           sleeper: r2(sleeperPts * factor), adj: r2(adj * factor),
           raw_sleeper: r2(sleeperPts),
-          mult, easy, hold: tp ? tp.hold : 0,
+          mult, easy, hold: tp ? tp.hold : 0, prk: (stat.pos_rank || {})[pid] || null,
           rank: row ? row.rank : null, of: row ? row.of : null,
           matchup: matchupText(pos, row), available: why === "",
           why, notes,
@@ -788,6 +788,7 @@
         any_locked: cur.some(x => x && x !== "0" && P(x).locked),
         live_pts: r1(sum(cur.filter(x => x && x !== "0").map(slotLive))),
         scoring: Object.fromEntries(["rec", "pass_td", "bonus_rec_te", "pass_int", "fum_lost"].map(k => [k, ss[k] === undefined ? null : ss[k]])),
+        ss: Object.fromEntries(Object.entries(ss).filter(([, v]) => v)),  // full scoring, for the player pop-up's stat lines
         // the league allows auto-subs, but Sleeper's API doesn't say who anyone picked
         auto_subs: num((lg.settings || {}).max_subs) > 0,
       });

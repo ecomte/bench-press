@@ -39,7 +39,7 @@ def _dump(path, obj):
 
 
 def write(site, cfg, season, week, matchup_weight, players, schedule, proj_list, live_list,
-          stats_weeks, dvp, logs, injuries, scoring_keys, tough=None):
+          stats_weeks, dvp, logs, injuries, scoring_keys, tough=None, pos_rank=None):
     out = os.path.join(os.path.abspath(site), "data")
     static_path = os.path.join(out, "static.json")
 
@@ -66,6 +66,7 @@ def write(site, cfg, season, week, matchup_weight, players, schedule, proj_list,
         "def_swap_ranks": int(cfg.get("def_swap_ranks", 8)),
         "fa_min": float(cfg.get("fa_check_min", 5.0)),
         "tough": tough or {},  # players who hold up against tough defenses (analysis.tough_profile)
+        "pos_rank": pos_rank or {},  # season rank at his position on total points (playercard.pos_ranks)
         "logs": {pid: [_slim(e["stats"], keys) for e in entries] for pid, entries in logs.items()},
         "injuries": {t: v for t, v in injuries.items()},
     })

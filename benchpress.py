@@ -46,6 +46,7 @@ sys.path.insert(0, os.path.join(HERE, "python-subscripts"))
 
 import analysis as A  # noqa: E402
 import history as H  # noqa: E402
+import playercard as PC  # noqa: E402
 import recap as R  # noqa: E402
 import sleeper as S  # noqa: E402
 
@@ -179,6 +180,7 @@ def main():
     # for a season not saved there yet. Each season's toughness ranks come from that season, and
     # older seasons count less.
     log_sets, weights, hist_meta = [logs], [1.0], {}
+    hist_logs = []  # [(season, logs)], newest first, for the player cards
     for back in range(1, HISTORY + 1):
         past_season = str(int(season) - back)
         past = H.load(past_season)
@@ -193,6 +195,7 @@ def main():
         if past:
             past_logs, past_meta = A.build_player_logs(past, A.defense_vs_position(past))
             log_sets.append(past_logs)
+            hist_logs.append((past_season, past_logs))
             weights.append(DECAY ** back)
             for pid, m in past_meta.items():
                 hist_meta.setdefault(pid, m)
@@ -202,6 +205,9 @@ def main():
     # only players still in the league can be in a lineup, so retired ones stay out of the site data
     tough = {pid: row for pid, row in tough.items() if (players.get(pid) or {}).get("team")}
     inj = A.team_injuries(players)
+    # season rank at each position on total points so far (half PPR; default IDP scoring for defenders), shown by
+    # each player's name ("RB4") and in the player pop-up
+    _, pos_rank = PC.pos_ranks(logs, lambda pid: A.player_pos(players.get(pid) or meta.get(pid)) or ("DEF" if pid.isalpha() else None))
     byes_now = sched.byes(week)
 
     def injury_of(pid, gstate=None):
@@ -351,7 +357,7 @@ def main():
                 "date": game["date"] if game else None,
                 "sleeper": round(sleeper_pts * factor, 2), "adj": round(adj * factor, 2),
                 "raw_sleeper": round(sleeper_pts, 2),
-                "mult": mult, "easy": easy, "hold": tp["hold"] if tp else 0,
+                "mult": mult, "easy": easy, "hold": tp["hold"] if tp else 0, "prk": pos_rank.get(pid),
                 "rank": row["rank"] if row else None, "of": row["of"] if row else None,
                 "matchup": A.matchup_text(pos, row), "available": why == "",
                 "why": why, "notes": notes,
@@ -650,6 +656,7 @@ def main():
             # real points so far; locked starters are the same in every lineup view
             "live_pts": round(sum(slot_live(x) for x in cur if x and x != "0"), 1),
             "scoring": {k: ss.get(k) for k in ("rec", "pass_td", "bonus_rec_te", "pass_int", "fum_lost")},
+            "ss": {k: v for k, v in ss.items() if v},  # full scoring, for the player pop-up's stat lines
             # the league allows auto-subs, but Sleeper's API doesn't say who anyone picked
             "auto_subs": num((lg.get("settings") or {}).get("max_subs")) > 0,
         })
@@ -682,6 +689,25 @@ def main():
             continue
         for pid, lgs in (o.get("players") or {}).items():
             rostered.setdefault(pid, []).append("%s: %s" % (o.get("name") or fn[:-5], ", ".join(lgs)))
+
+    # ---- player cards for the pop-up (BP-41): stat lines per finished week, past seasons, defense splits ----
+    # One card per player works in every league (the page scores it), so the hosted site gets a file per player
+    # and the local page embeds its own players' cards.
+    pcards, site_cards = None, None
+    try:
+        card_weekly = {w: rows for w, rows in weekly_r.items() if sched.week_complete(w)}
+        card_logs = recap_ctx["logs"] if recap_ctx else logs
+        card_proj = {}
+        for w in card_weekly:
+            card_proj[w] = {r["player_id"]: r.get("stats") for r in S.week_projections(season, w, max_age_hours=None) if r.get("player_id")}
+        card_ctx = {"season": season, "players": players, "meta": meta, "sched": sched, "weekly": card_weekly,
+                    "logs": card_logs, "hist": hist_logs, "proj": card_proj, "from_week": max(1, current_week - 2),
+                    "keys": set(PC.BASE_KEYS) | set(k for lg in leagues for k, v in (lg.get("scoring_settings") or {}).items() if v)}
+        pcards = {"cards": PC.build(owned, card_ctx)}
+        if args.site:
+            site_cards = PC.build(set(card_logs) | set(owned), card_ctx)
+    except Exception as e:  # never stops the lineup page from building
+        print("  ! player cards failed: %s" % e)
 
     # ---- sheets -----------------------------------------------------------------------
     print("Writing sheets...")
@@ -850,7 +876,7 @@ def main():
     if not other and os.path.exists(old_page):
         os.remove(old_page)
     with open(hpath, "w") as f:
-        f.write(render.page_html(payload, recaps=recaps))
+        f.write(render.page_html(payload, recaps=recaps, cards=pcards))
     if args.site:
         # hosted copy: same page, photos come straight from sleepercdn.com, plus the Refresh button
         site_dir = os.path.join(os.path.abspath(args.site), tag)
@@ -860,7 +886,10 @@ def main():
         import sitedata
         scoring_keys = set(k for lg in leagues for k, v in (lg.get("scoring_settings") or {}).items() if v)
         sitedata.write(args.site, cfg, season, week, W, players, sched_raw, proj_list, live_list,
-                       sorted(weekly), dvp, logs, inj, scoring_keys, tough)
+                       sorted(weekly), dvp, logs, inj, scoring_keys, tough, pos_rank)
+        if site_cards:
+            PC.write_site(args.site, site_cards)
+            print("Cards:   %d players" % len(site_cards))
         print("Site:    %s" % os.path.join(site_dir, "index.html"))
 
     print("")
