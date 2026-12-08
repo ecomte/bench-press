@@ -117,6 +117,7 @@ h1 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-un
 .slot.BN{background:var(--row2);color:var(--muted)}
 .av{width:40px;height:40px;border-radius:50%;background:var(--row2);overflow:hidden;display:grid;place-items:center;font:700 13px var(--body);color:var(--muted);position:relative}
 .av img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.av img + .ini{display:none}
 .who{min-width:0}
 .who .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who .ln{font:12px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -235,7 +236,7 @@ details.anotes[data-k=notesOpen] .cn{color:var(--info)}
 .chart .lg b.top5{color:var(--accent)}
 .pc .seasons{display:flex;gap:6px;flex-wrap:wrap}
 .pc .pstat th,.pc .pstat td{padding:5px 4px;white-space:nowrap} .pc .pstat th{font-size:10px;letter-spacing:.02em} .pc .pstat td.n{font-size:12px} .pc .pstat tr:first-child+tr td{color:var(--text,inherit);font-weight:700}
-.pc table.pstat tr td.best{color:var(--accent)} .pc .pstat{table-layout:auto} .pc .card:has(.pstat){overflow-x:auto}
+.pc table.pstat tr td.best{color:var(--accent)} .pc table.pstat th.n,.pc table.pstat td.n{text-align:center} .pc .pstat th sup{font-size:8px;line-height:0;margin-left:1px} .pc .pstat{table-layout:auto} .pc .card:has(.pstat){overflow-x:auto}
 .pc .pvp{font-size:13px;color:var(--muted);margin-top:-6px;padding:0 4px}
 .pc .pvp .lv{font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
 .pc .pvp b.up{color:var(--good)} .pc .pvp b.down{color:var(--bad)}
@@ -322,7 +323,8 @@ function avatar(p) {
   const src = p.pos === "DEF"
     ? "https://sleepercdn.com/images/team_logos/nfl/" + String(p.team).toLowerCase() + ".png"
     : "https://sleepercdn.com/content/nfl/players/thumb/" + p.id + ".jpg";
-  return '<div class="av">' + esc(initials(p.name)) + '<img alt="" loading="lazy" src="' + src + '" onerror="this.remove()"></div>';
+  // initials only show if the photo fails (the img is removed, so the "img + .ini" rule stops hiding them)
+  return '<div class="av"><img alt="" loading="lazy" src="' + src + '" onerror="this.remove()"><span class="ini">' + esc(initials(p.name)) + '</span></div>';
 }
 function injTag(p) {
   if (!p) return "";
@@ -902,12 +904,16 @@ function playerChart(rows, sel, pos) {
   g += '<path d="' + path("line") + '" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>';
   rows.forEach(p => {
     // a top-5 week at his position gets a gold ring
-    if (p.rk && p.rk <= 5 && !p.dnp) g += '<circle cx="' + x(p.w) + '" cy="' + y(p.pts) + '" r="' + (p.w === sel ? 10.5 : 9) + '" fill="none" stroke="var(--accent)" stroke-width="2"/>';
+    if (p.rk === 1 && !p.dnp) {  // #1 at his position that week: a star outline instead of the top 5 ring
+      const R = p.w === sel ? 14 : 12.5, cx = x(p.w), cy = y(p.pts);
+      const pts5 = Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? R * 0.48 : R, a = -Math.PI / 2 + i * Math.PI / 5; return (cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1); }).join(" ");
+      g += '<polygon points="' + pts5 + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>';
+    } else if (p.rk && p.rk <= 5 && !p.dnp) g += '<circle cx="' + x(p.w) + '" cy="' + y(p.pts) + '" r="' + (p.w === sel ? 10.5 : 9) + '" fill="none" stroke="var(--accent)" stroke-width="2"/>';
     if (p.pts != null) g += '<circle cx="' + x(p.w) + '" cy="' + y(p.pts) + '" r="' + (p.w === sel ? 6.5 : 5) + '" fill="' + col(p) + '" stroke="var(--panel)" stroke-width="2"/>';
     else if (p.now && p.proj != null) g += '<circle cx="' + x(p.w) + '" cy="' + y(p.proj) + '" r="5" fill="var(--panel)" stroke="var(--muted)" stroke-width="2"/>';
   });
   return '<div class="chart" id="pcChart"><div class="lg"><span><i></i>Points</span><span><i class="proj"></i>Projected</span>' +
-    '<span><b class="st">● Team Won</b> <b class="bn">● Team Lost</b> <b class="dnp">● Didn\'t Play</b> <b class="top5">◯ Top 5 ' + esc(pos || "") + '</b></span></div>' +
+    '<span><b class="st">● Won</b> <b class="bn">● Lost</b> <b class="dnp">● Didn\'t Play</b> <b class="top5">◯ Top 5 ' + esc(pos || "") + '</b> <b class="top5">☆ #1 ' + esc(pos || "") + '</b></span></div>' +
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Points by week: ' +
     rows.filter(p => p.pts != null).map(p => "week " + p.w + " " + f1(p.pts)).join(", ") + '">' + g + '</svg>' +
     '<div class="tt" id="pcTip" hidden></div></div>';
@@ -950,7 +956,7 @@ function statCols(pos) {
   const pct = (a, b) => t => t[b] ? Math.round(100 * (t[a] || 0) / t[b]) + "%" : "–";
   const cols = {
     QB: [["Cmp/Att", ca], ["Yds", pg0("pass_yd")], ["TD", tot("pass_td"), 0, 1], ["Int", tot("pass_int"), 1, 1], ["Car", pg("rush_att")], ["Ru Yds", pg("rush_yd")], ["Ru TD", tot("rush_td"), 0, 1]],
-    RB: [["Car", pg("rush_att")], ["Yds", pg("rush_yd")], ["TD", tot("rush_td"), 0, 1], ["Tgt", pg("rec_tgt")], ["Rec", pg("rec")], ["Re Yds", pg("rec_yd")], ["Re TD", tot("rec_td"), 0, 1]],
+    RB: [["Car", pg("rush_att")], ["Yds", pg("rush_yd")], ["TD", tot("rush_td"), 0, 1], ["Tgt", pg("rec_tgt")], ["Rec", pg("rec")], ["Rec Yds", pg("rec_yd")], ["Rec TD", tot("rec_td"), 0, 1]],
     WR: [["Tgt", pg("rec_tgt")], ["Rec", pg("rec")], ["Yds", pg("rec_yd")], ["TD", tot("rec_td"), 0, 1], ["Catch", pct("rec", "rec_tgt")], ["Ru Yds", pg("rush_yd")]],
     K: [["FGM", pg("fgm")], ["FGA", pg("fga")], ["FG%", pct("fgm", "fga")], ["XPM", pg("xpm")], ["XPA", pg("xpa")]],
     DEF: [["Sack", tot("sack"), 0, 1], ["Int", tot("int"), 0, 1], ["FR", tot("fum_rec"), 0, 1], ["TD", tot("def_td"), 0, 1], ["Pts al", pg("pts_allow"), 1], ["Yds al", pg0("yds_allow"), 1]],
