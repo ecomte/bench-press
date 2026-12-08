@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v2.0.0-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v2.1.0-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -30,6 +30,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 1.7.2 | Red dots on the Fix and Swap alert lines inside a league, matching the red bubble on the league button, so you can see which alerts need a change in Sleeper (BP-28). |
 | 1.8.0 | Waivers alert: when a starter or defense in the recommended lineup projects under 5 with nothing better on the bench, check free agency; it counts toward the league button's red bubble (BP-30). |
 | 2.0.0 | Week recaps: a pop-up for every finished week with your efficiency, the best possible lineup, how Bench Press's lineup would have done (week and season), Told Ya and Missed call notes, player results vs projections and defenses, and an efficiency chart with hot and cold runs. Also teammate injury notes, an overnight Tuesday build, and a smaller matchup adjustment after calibration (BP-32). |
+| 2.1.0 | Season lineup efficiency under the league buttons and under each team name, efficiency colors that compare you with the league average (red under 68%), green/red win and loss weeks on the recap chart, a single Projection per player in the recap, Admin Stats for every tracked team, and a subscriber note on pages without recaps (BP-34). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
