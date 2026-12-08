@@ -41,8 +41,11 @@ def main():
         cfg = json.load(f)
     users = args.users or cfg.get("batch_users") or [cfg["username"]]
 
+    # the owner goes last: their page's Admin Stats read everyone else's saved recaps, so build those first
+    owner = (cfg.get("username") or "").lower()
+    run = [u for u in users if u.lower() != owner] + [u for u in users if u.lower() == owner]
     results = []
-    for i, user in enumerate(users, 1):
+    for i, user in enumerate(run, 1):
         cmd = [sys.executable, MAIN, "-u", user]
         if not args.no_open:
             cmd.append("-o")
@@ -58,7 +61,8 @@ def main():
         results.append((user, code, time.time() - start))
 
     if args.site:
-        write_site_index(args.site, [u for u, c, _ in results if c == 0], cfg.get("ntfy_topic"))
+        ok = {u for u, c, _ in results if c == 0}
+        write_site_index(args.site, [u for u in users if u in ok], cfg.get("ntfy_topic"))
 
     print("\n" + "=" * 64)
     print("Batch done")
