@@ -19,7 +19,7 @@ import os
 
 import analysis as A
 
-VERSION = 5  # bump to rebuild every saved recap after a change to what's in them
+VERSION = 6  # bump to rebuild every saved recap after a change to what's in them
 
 HOT_MIN = 10.0       # a hot run needs at least this many points a game over the last 3
 MISS_MIN = 8.0       # a "missed call" needs a projection of at least this much...
@@ -205,14 +205,19 @@ def league_week(w, lg, mine, rosters, users, slots, ctx):
     elif opp and res == "W" and me_t["pts"] - opp["pts"] < 5:
         notes.append({"k": "good", "t": "Survived by %.1f. Every point in the lineup mattered." % (me_t["pts"] - opp["pts"])})
     notes += told
-    # "Kyle Pitts, Really?!" (BP-47): you started Kyle Pitts and a TE on your bench outscored him
-    kp = next((e for e in sts if e["id"] == A.PITTS_ID), None)
+    # "Kyle Pitts, Really?!" (BP-47): you started Kyle Pitts and someone on your bench who could have played his slot
+    # outscored him (TE slot: any TE; FLEX: any RB/WR/TE; Superflex: QBs too, per SLOT_ELIG; BP-49)
+    kp_slot = next((s["slot"] for s in st if s["p"] and s["p"]["id"] == A.PITTS_ID), None) if ctx.get("kp", True) else None
+    kp = by_id.get(A.PITTS_ID) if kp_slot else None
     if kp:
-        better = [b for b in bn if b["pts"] > kp["pts"] and "TE" in A.player_fpos(players.get(b["id"]), b["pos"])]
+        elig = A.SLOT_ELIG.get(kp_slot) or {"TE"}
+        better = [b for b in bn if b["pts"] > kp["pts"] and elig.intersection(A.player_fpos(players.get(b["id"]), b["pos"]))]
         if better:
             names = [b["name"] for b in better]  # points are in the bench list above
             notes.insert(0, {"k": "pitts", "t": "We told you not to play Kyle Pitts Sr. and look what happened... he scored less than %s on your bench." % (
                 " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names))})
+        else:  # nobody on the bench who could play his slot beat him (BP-49): same dark orange, "Kyle Pitts Alert!" label
+            notes.insert(0, {"k": "pittsok", "t": "You lucked out, he actually played pretty good. Nobody in your bench outperformed him."})
     # one note per starter at most, the most telling one first
     mvp = max(sts, key=lambda e: e["pts"]) if sts else None
     if mvp:

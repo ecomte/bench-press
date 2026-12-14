@@ -405,6 +405,7 @@
     const returnMin = num(stat.return_min === undefined ? 5.0 : stat.return_min);
     const defN = parseInt(stat.def_swap_ranks === undefined ? 8 : stat.def_swap_ranks, 10);
     const faMin = num(stat.fa_min === undefined ? 5.0 : stat.fa_min);
+    const kpOn = stat.kp !== false;  // Kyle Pitts joke on/off (config kyle_pitts_alert)
     const logs = stat.logs || {};
     const inj = stat.injuries || {};
     const byesNow = sched.byes(week);
@@ -693,13 +694,13 @@
       // (benched, playable and projected over the TE in the current lineup); otherwise it's "quiet" (shown, no bubble)
       const kp = pool.get(PITTS_ID);
       const teI = slots.indexOf("TE");
-      if (kp && teI >= 0) {
+      if (kpOn && kp && teI >= 0) {
         const te = P(cur[teI]);
         const diff = kp.adj - (te ? te.adj : 0.0);
         const lead = "We see you have Kyle Pitts Sr. on your team. We never recommend playing him in any situation whatsoever, ";
         let text;
         if (curSet.has(PITTS_ID) && kp.locked) {  // his game has started (or is over): too late to sit him
-          text = "We see you played Kyle Pitts Sr.... Good luck with that.";
+          text = "We see you played Kyle Pitts Sr. Good luck with that.";
         } else if (curSet.has(PITTS_ID)) {
           text = lead + "and yet there he is in your lineup, projected for " + f1(kp.adj) + ". Bold move.";
         } else if (diff > 0) {
@@ -825,7 +826,7 @@
       owner: me.display_name || uname, is_me: !other,
       sample: false,
       user_sheets: "data/sheets/" + tag + "/",
-      season, week, byes: byesNow, matchup_weight: W, fa_min: faMin,
+      season, week, byes: byesNow, matchup_weight: W, fa_min: faMin, kp: kpOn,
       // for the week buttons: the week being played now, every week on the schedule, and
       // whether Sleeper had projections for the picked week (the build only copies the current one)
       current_week: currentWeek, weeks: sched.weeks(), week_over: sched.weekComplete(week), no_proj: !projList.length,

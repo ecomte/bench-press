@@ -8,6 +8,7 @@
   "return_watch_min": 5.0,
   "def_swap_ranks": 8,
   "fa_check_min": 5.0,
+  "kyle_pitts_alert": true,
   "history_seasons": 5,
   "history_decay": 0.7,
   "league_nicknames": {
