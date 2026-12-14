@@ -182,7 +182,7 @@ dialog.recap::backdrop{background:rgba(5,8,14,.72)}
 .tile .s{font-size:12px;color:var(--muted)}
 .rnotes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rnotes li{background:var(--panel);border-left:3px solid var(--info);border-radius:6px;padding:8px 12px;font-size:14px}
-.rnotes li.good,.rnotes li.hot{border-color:var(--good)} .rnotes li.told{border-color:var(--warn)} .rnotes li.told .lv{color:var(--warn)} .rnotes li.bad{border-color:var(--bad)} .rnotes li.miss{border-color:var(--call)} .rnotes li.cold{border-color:var(--hold)}
+.rnotes li.good,.rnotes li.hot{border-color:var(--good)} .rnotes li.told{border-color:var(--warn)} .rnotes li.told .lv{color:var(--warn)} .rnotes li.bad{border-color:var(--bad)} .rnotes li.miss{border-color:var(--call)} .rnotes li.cold{border-color:var(--hold)} .rnotes li.pitts{border-color:var(--pitts)} .rnotes li.pitts .lv{color:var(--pitts)}
 .rnotes .lv{font:700 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
 .rnotes li.good .lv,.rnotes li.hot .lv{color:var(--good)} .rnotes li.bad .lv{color:var(--bad)} .rnotes li.miss .lv{color:var(--call)} .rnotes li.cold .lv{color:var(--hold)} .rnotes li.info .lv{color:var(--info)}
 .pts .diff{font:600 11px var(--mono)}
@@ -762,13 +762,13 @@ function drawRecap() {
     }
     h += '<div class="sect"><span>Bench players who outscored starters</span><span>' + r.beat.length + '</span></div>';
     h += r.beat.length
-      ? rcNotes(r.beat.map(x => ({ k: "bad", t: x.b + " scored " + f1(x.bp) + " on your bench, " + f1(x.gain) + " more than " + x.s + " (" + f1(x.sp) + ") at " + x.slot + "." })), { bad: "Bench" })
+      ? rcNotes(r.beat.map(x => ({ k: "bad", t: x.b + " scored " + f1(x.bp) + " on your bench, " + f1(x.gain) + " more than " + x.s + " (" + f1(x.sp) + ") at " + x.slot + "." })), { bad: "Bench:" })
       : rcNotes([{ k: "good", t: "No bench player outscored a starter he could have replaced." }], { good: "Clean" });
     const notes = r.notes.slice();
-    // grouped: Nice, then Told Ya, then Ouch, then Missed call (each group keeps its own order)
-    const rank = { good: 0, told: 1, bad: 2, miss: 3, info: 4 };
+    // grouped: Kyle Pitts first (BP-47), then Nice, Told Ya, Ouch, Missed call (each group keeps its own order)
+    const rank = { pitts: -1, good: 0, told: 1, bad: 2, miss: 3, info: 4 };
     notes.sort((a, b) => (rank[a.k] ?? 9) - (rank[b.k] ?? 9));
-    h += '<div class="sect"><span>Notes</span></div>' + rcNotes(notes, { good: "Nice", told: "Told Ya", bad: "Ouch", miss: "Missed call", info: "Note" });
+    h += '<div class="sect"><span>Notes</span></div>' + rcNotes(notes, { pitts: "Kyle Pitts, Really?!", good: "Nice", told: "Told Ya", bad: "Ouch", miss: "Missed call", info: "Note" });
     h += '<div class="sect"><span>League efficiency this week</span></div><div class="card"><table class="lgt">' +
       (r.teams || []).map((t, i) => '<tr class="' + (t.me ? "me" : "") + '"><td class="n">' + (i + 1) + '</td><td>' + esc(t.team) + '</td>' +
         '<td style="width:30%"><div class="bar"><span style="width:' + t.eff + '%"></span></div></td><td class="n">' + effSpan(t.eff, null, lg.avg_eff) + '</td><td class="n">' + f1(t.pts) + '</td></tr>').join("") +
@@ -1113,6 +1113,8 @@ function drawPlayer() {
     const v = c && c.vs && c.vs[p.opp];
     if (v) n.push({ k: "good", l: "History", t: "Past seasons vs " + p.opp + ": " + v[0] + " game" + (v[0] === 1 ? "" : "s") + ", " + f1(avgOf(v)) + " per game. Last time: " + f1(pts(v[4])) + " in " + v[2] + " week " + v[3] + "." });
   }
+  // Kyle Pitts (BP-47): always, and always first
+  if (String(p.id) === "7553") n.unshift({ k: "pitts", l: "He's Kyle Pitts Sr.", t: "He's Kyle Pitts Sr. We know how this goes. Don't even get me started, you're the one who drafted him, and you better not have traded for him." });
   if (n.length) h += '<div class="sect"><span>Notes</span></div>' + '<ul class="rnotes">' + n.map(x => '<li class="' + x.k + '"><span class="lv">' + esc(x.l) + '</span>' + esc(x.t) + '</li>').join("") + '</ul>';
 
   // ---- against good and bad defenses, this season and over the saved seasons

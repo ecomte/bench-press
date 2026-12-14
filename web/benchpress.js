@@ -696,9 +696,11 @@
       if (kp && teI >= 0) {
         const te = P(cur[teI]);
         const diff = kp.adj - (te ? te.adj : 0.0);
-        const lead = "We see you have Kyle Pitts Jr. on your team. We never recommend playing him in any situation whatsoever, ";
+        const lead = "We see you have Kyle Pitts Sr. on your team. We never recommend playing him in any situation whatsoever, ";
         let text;
-        if (curSet.has(PITTS_ID)) {
+        if (curSet.has(PITTS_ID) && kp.locked) {  // his game has started (or is over): too late to sit him
+          text = "We see you played Kyle Pitts Sr.... Good luck with that.";
+        } else if (curSet.has(PITTS_ID)) {
           text = lead + "and yet there he is in your lineup, projected for " + f1(kp.adj) + ". Bold move.";
         } else if (diff > 0) {
           text = lead + "but he is projected to score " + f1(diff) + " more than your current tight end" +
@@ -802,7 +804,7 @@
         record: (st.wins || 0) + "-" + (st.losses || 0) + (st.ties ? "-" + st.ties : ""),
         pf: r1(num(st.fpts) + num(st.fpts_decimal) / 100),
         // a past week can't be changed any more, so only its notes are kept
-        lineup, bench, stash, alerts: week < currentWeek ? alerts.filter(a => a.level === "info") : alerts, opponent: oppInfo,
+        lineup, bench, stash, alerts: week < currentWeek ? alerts.filter(a => a.level === "info" || a.level === "pitts") : alerts, opponent: oppInfo,
         // an auto-sub counts for its starter wherever that starter is still in the lineup
         proj_rec: r1(sum(rec.filter(Boolean).map(x => slotPts(x, "adj", recSet)))),
         proj_rec_sleeper: r1(sum(rec.filter(Boolean).map(x => slotPts(x, "sleeper", recSet)))),

@@ -546,8 +546,10 @@ def main():
         if kp and te_i is not None:
             te = P(cur[te_i])
             diff = kp["adj"] - (te["adj"] if te else 0.0)
-            lead = "We see you have Kyle Pitts Jr. on your team. We never recommend playing him in any situation whatsoever, "
-            if A.PITTS_ID in cur_set:
+            lead = "We see you have Kyle Pitts Sr. on your team. We never recommend playing him in any situation whatsoever, "
+            if A.PITTS_ID in cur_set and kp["locked"]:  # his game has started (or is over): too late to sit him
+                text = "We see you played Kyle Pitts Sr.... Good luck with that."
+            elif A.PITTS_ID in cur_set:
                 text = lead + "and yet there he is in your lineup, projected for %.1f. Bold move." % kp["adj"]
             elif diff > 0:
                 text = lead + "but he is projected to score %.1f more than your current tight end%s." % (
@@ -666,7 +668,8 @@ def main():
             "pf": round(num(st.get("fpts")) + num(st.get("fpts_decimal")) / 100, 1),
             # a past week can't be changed any more, so only its notes are kept
             "lineup": lineup, "bench": bench, "stash": stash, "opponent": opp_info,
-            "alerts": [a for a in alerts if a["level"] == "info"] if week < current_week else alerts,
+            # past weeks keep only notes, plus the Kyle Pitts alert, which stays no matter what (BP-47)
+            "alerts": [a for a in alerts if a["level"] in ("info", "pitts")] if week < current_week else alerts,
             # an auto-sub counts for its starter wherever that starter is still in the lineup
             "proj_rec": round(sum(slot_pts(x, "adj", rec_set) for x in rec if x), 1),
             "proj_rec_sleeper": round(sum(slot_pts(x, "sleeper", rec_set) for x in rec if x), 1),
