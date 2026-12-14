@@ -525,7 +525,7 @@ function render() {
     h += '<ul class="alerts"><li class="info"><span class="lv" style="color:var(--good)">All set</span>Your Sleeper lineup already matches the recommendation.</li></ul>';
   }
   h += '<p class="headsup"><b>Heads Up:</b> We have noticed that the Sleeper API itself can be slow to update. If you are not seeing your current ' +
-    'lineup in Bench Press, please try swapping a player in/out in Sleeper and then refreshing the page.</p>';
+    'lineup in Bench Press, please try swapping a player in/out in Sleeper and then pressing the Refresh button in Bench Press.</p>';
   h += '<div class="sect"><span>Starters</span><span>' + (mode === "cur" ? "Sleeper proj" : mode === "rec" ? "Adj proj" : "Sleeper proj") + '</span></div><div class="card">';
   const shown = new Set();
   L.lineup.forEach(s => { const p = mode === "rec" ? s.rec : mode === "sleeper" ? s.sleeper : s.cur; if (p) shown.add(p.id); });
