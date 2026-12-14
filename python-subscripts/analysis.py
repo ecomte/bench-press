@@ -86,6 +86,9 @@ def week_pts(stats, pos):
     return num(s.get("pts_half_ppr"))
 
 
+PITTS_ID = "7553"  # Sleeper id of Kyle Pitts (TE), for the Kyle Pitts alert (BP-45)
+
+
 def player_name(pid, pl):
     if not pl:
         return pid
