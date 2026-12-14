@@ -106,6 +106,7 @@ def main():
     SMASH_GAP = float(cfg.get("smash_alert_gap", 3.0))  # flag a benched smash spot this close to a starter
     RETURN_MIN = float(cfg.get("return_watch_min", 5.0))  # an Out player projected at least this much can get a Return watch
     DEF_N = int(cfg.get("def_swap_ranks", 8))  # a bottom-8 defense, or one facing a top-8 offense, gets a Defense check warning
+    KP_ON = bool(cfg.get("kyle_pitts_alert", True))  # the Kyle Pitts joke (alert, recap note, player card note); false turns it all off
     FA_MIN = float(cfg.get("fa_check_min", 5.0))  # a starter projected under this, with nothing better on the bench, gets a Waivers nudge
     HISTORY = int(cfg.get("history_seasons", 5))  # past seasons used to spot players who beat tough defenses
     DECAY = float(cfg.get("history_decay", 0.7))  # each season back counts this much less (0.7, 0.49, ...)
@@ -269,7 +270,7 @@ def main():
         r_logs = logs
         if weekly_r is not weekly:
             r_logs, _ = A.build_player_logs(weekly_r, dvp)
-        recap_ctx = {"players": players, "sched": sched, "weekly": weekly_r, "logs": r_logs, "tough": tough, "W": W,
+        recap_ctx = {"players": players, "sched": sched, "weekly": weekly_r, "logs": r_logs, "tough": tough, "W": W, "kp": KP_ON,
                      "dvp_before": dvp_before, "proj": proj_of, "matchups": S.matchups}
 
     for lg in leagues:
@@ -543,12 +544,12 @@ def main():
         # (benched, playable and projected over the TE in the current lineup); otherwise it's "quiet" (shown, no bubble)
         kp = pool.get(A.PITTS_ID)
         te_i = slots.index("TE") if "TE" in slots else None
-        if kp and te_i is not None:
+        if KP_ON and kp and te_i is not None:
             te = P(cur[te_i])
             diff = kp["adj"] - (te["adj"] if te else 0.0)
             lead = "We see you have Kyle Pitts Sr. on your team. We never recommend playing him in any situation whatsoever, "
             if A.PITTS_ID in cur_set and kp["locked"]:  # his game has started (or is over): too late to sit him
-                text = "We see you played Kyle Pitts Sr.... Good luck with that."
+                text = "We see you played Kyle Pitts Sr. Good luck with that."
             elif A.PITTS_ID in cur_set:
                 text = lead + "and yet there he is in your lineup, projected for %.1f. Bold move." % kp["adj"]
             elif diff > 0:
@@ -876,7 +877,7 @@ def main():
         "owner": me.get("display_name") or uname, "is_me": not other,
         "sample": bool(os.environ.get("FF_FIXTURES")),
         "user_sheets": "data/sheets/%s/" % tag,
-        "season": season, "week": week, "byes": byes_now, "matchup_weight": W, "fa_min": FA_MIN,
+        "season": season, "week": week, "byes": byes_now, "matchup_weight": W, "fa_min": FA_MIN, "kp": KP_ON,
         "current_week": current_week, "weeks": sched.weeks(), "week_over": sched.week_complete(week),
         "stats_weeks": sorted(weekly), "leagues": out_leagues,
         "username": tag,
