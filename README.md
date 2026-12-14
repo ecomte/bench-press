@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v2.3.4-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v2.3.5-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -38,6 +38,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 2.3.1 | Patch: a gold star outline marks a player's #1 week at his position on the Points by Week chart, the chart legend says Won and Lost, the Stats table reads Rec Yds and Rec TD with centered columns, and player initials only show when the photo doesn't load (BP-43). |
 | 2.3.2 | Patch: a dark orange **Kyle Pitts Alert!** whenever Kyle Pitts is on your roster (it counts toward the red bubble only when he's benched and projected over your tight end), and a **Heads Up** note above the starters about Sleeper's API being slow to update (BP-45). |
 | 2.3.4 | Patch: more Kyle Pitts (now correctly Kyle Pitts Sr.). The alert stays after his game and on past weeks ("We see you played Kyle Pitts Sr.... Good luck with that."), the week recap gets a "Kyle Pitts, Really?!" note when a bench TE outscored him, his player pop-up always has a "He's Kyle Pitts Sr." note, and the recap's bench lines are labeled "Bench:" (BP-47). |
+| 2.3.5 | Patch: "We see you played Kyle Pitts Sr. Good luck with that." once his game starts, a "You lucked out" recap note when nobody on your bench who could have played his slot outscored him (the Really?! note now checks whoever could fill his TE, FLEX or Superflex slot), and a `kyle_pitts_alert` setting that turns the whole joke on or off (BP-49). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
