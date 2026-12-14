@@ -32,6 +32,7 @@
   const OUT_STATUSES = new Set(["Out", "IR", "PUP", "Sus", "NA", "COV", "DNR"]);
   // injury tags a player can come back from by kickoff (a Return watch if Sleeper still projects him)
   const RETURN_STATUSES = new Set(["Out", "IR", "PUP"]);
+  const PITTS_ID = "7553";  // Sleeper id of Kyle Pitts (TE), for the Kyle Pitts alert (BP-45)
   const HURT = new Set(["Out", "IR", "Doubtful", "PUP", "Sus"]);
 
   // ---- small helpers (Python equivalents in analysis.py) -------------------------
@@ -687,6 +688,27 @@
         const list = weak.length > 1 ? weak.slice(0, -1).join(", ") + " and " + weak[weak.length - 1] : weak[0];
         alerts.push({ level: "wire", text: list + " " + (weak.length === 1 ? "projects" : "project") + " under " + String(faMin) +
           ", and nothing on your bench does better. Check free agency for a better option." });
+      }
+      // Kyle Pitts alert (BP-45, a joke): any roster with Kyle Pitts gets one. It counts in the red bubble like a swap
+      // (benched, playable and projected over the TE in the current lineup); otherwise it's "quiet" (shown, no bubble)
+      const kp = pool.get(PITTS_ID);
+      const teI = slots.indexOf("TE");
+      if (kp && teI >= 0) {
+        const te = P(cur[teI]);
+        const diff = kp.adj - (te ? te.adj : 0.0);
+        const lead = "We see you have Kyle Pitts Jr. on your team. We never recommend playing him in any situation whatsoever, ";
+        let text;
+        if (curSet.has(PITTS_ID)) {
+          text = lead + "and yet there he is in your lineup, projected for " + f1(kp.adj) + ". Bold move.";
+        } else if (diff > 0) {
+          text = lead + "but he is projected to score " + f1(diff) + " more than your current tight end" +
+            (te ? " (" + te.name + ", " + f1(te.adj) + ")" : " (your TE slot is empty)") + ".";
+        } else {
+          text = lead + "and for once the numbers agree: he is projected to score " + f1(-diff) + " less than your current tight end (" +
+            te.name + ", " + f1(te.adj) + ").";
+        }
+        const quiet = curSet.has(PITTS_ID) || diff <= 0 || kp.locked || !kp.available || !!kp.reserve || !!kp.taxi || !!(te && te.locked);
+        alerts.push({ level: "pitts", text, quiet });
       }
       for (const x of rec) {
         const p = P(x);
