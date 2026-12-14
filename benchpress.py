@@ -539,6 +539,25 @@ def main():
         if weak:
             alerts.append({"level": "wire", "text": "%s %s under %g, and nothing on your bench does better. Check free agency for a better option." % (
                 " and ".join([", ".join(weak[:-1]), weak[-1]] if len(weak) > 1 else weak), "projects" if len(weak) == 1 else "project", FA_MIN)})
+        # Kyle Pitts alert (BP-45, a joke): any roster with Kyle Pitts gets one. It counts in the red bubble like a swap
+        # (benched, playable and projected over the TE in the current lineup); otherwise it's "quiet" (shown, no bubble)
+        kp = pool.get(A.PITTS_ID)
+        te_i = slots.index("TE") if "TE" in slots else None
+        if kp and te_i is not None:
+            te = P(cur[te_i])
+            diff = kp["adj"] - (te["adj"] if te else 0.0)
+            lead = "We see you have Kyle Pitts Jr. on your team. We never recommend playing him in any situation whatsoever, "
+            if A.PITTS_ID in cur_set:
+                text = lead + "and yet there he is in your lineup, projected for %.1f. Bold move." % kp["adj"]
+            elif diff > 0:
+                text = lead + "but he is projected to score %.1f more than your current tight end%s." % (
+                    diff, (" (%s, %.1f)" % (te["name"], te["adj"])) if te else " (your TE slot is empty)")
+            else:
+                text = lead + "and for once the numbers agree: he is projected to score %.1f less than your current tight end (%s, %.1f)." % (
+                    -diff, te["name"], te["adj"])
+            quiet = (A.PITTS_ID in cur_set or diff <= 0 or kp["locked"] or not kp["available"] or kp["reserve"] or kp["taxi"]
+                     or bool(te and te["locked"]))
+            alerts.append({"level": "pitts", "text": text, "quiet": quiet})
         for x in rec:
             p = P(x)
             if p and p["locked"]:
@@ -894,7 +913,7 @@ def main():
 
     print("")
     for L in out_leagues:
-        bad = sum(1 for a in L["alerts"] if a["level"] in ("bad", "change"))
+        bad = sum(1 for a in L["alerts"] if a["level"] in ("bad", "change", "wire") or (a["level"] == "pitts" and not a.get("quiet")))
         back = sum(1 for a in L["alerts"] if a["level"] == "return")
         print("  %-34s %s  proj %.1f%s" % (L["short"][:34], ("!! %d to fix" % bad if bad else "ok      ") + ("  %d to watch" % back if back else ""), L["proj_rec"],
                                           ("  vs %s (%.1f)" % (L["opponent"]["team"], L["opponent"]["proj"])) if L["opponent"] else ""))
