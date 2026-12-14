@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v2.3.1-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v2.3.2-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -36,6 +36,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 2.2.1 | Patch: an efficiency under the league average is never green; green starts at the average, orange covers up to 7.5 points under it, and red stays more than 7.5 under or below 68% (BP-39). |
 | 2.3.0 | Player pop-up: tap any player for the call, a points-vs-projection chart with team wins and losses, top 5 weeks and missed games, a vs-projection read (Outperformer, Steady, Boom or bust...), a TD dependent warning, a Stats table by position, matchup splits, notes and past seasons. It works on every page, including live pages. Also position ranks and 🔥 by every name, alerts split into Needs Attention and Notes, and the Sleeper proj only view removed (BP-41). |
 | 2.3.1 | Patch: a gold star outline marks a player's #1 week at his position on the Points by Week chart, the chart legend says Won and Lost, the Stats table reads Rec Yds and Rec TD with centered columns, and player initials only show when the photo doesn't load (BP-43). |
+| 2.3.2 | Patch: a dark orange **Kyle Pitts Alert!** whenever Kyle Pitts is on your roster (it counts toward the red bubble only when he's benched and projected over your tight end), and a **Heads Up** note above the starters about Sleeper's API being slow to update (BP-45). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
