@@ -151,11 +151,44 @@ footer{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-
 .ver{font:11px/1.6 var(--mono);color:var(--dim);margin-top:8px}
 .ver a{color:var(--accent)}
 .tip .tag{margin-bottom:6px}
-/* week recap: two buttons above the scoreboard, and the recap itself in a pop-up */
-.rbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.rbtns button{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:6px 14px;font:600 13px var(--body);cursor:pointer}
-.rbtns button:hover{background:rgba(242,163,58,.12)}
-.rbtns button svg{width:14px;height:14px}
+/* week recap pop-up (opened from the review button at the top of the page) */
+/* BP-42: all-leagues weekly review, at the top of the page */
+.allrc{margin-top:14px}
+.allrc button{display:flex;align-items:center;gap:12px;width:100%;max-width:440px;text-align:left;background:linear-gradient(90deg,rgba(242,163,58,.16),var(--panel) 70%);border:1px solid var(--accent);color:var(--ink);border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.allrc button:hover{background:linear-gradient(90deg,rgba(242,163,58,.26),var(--panel) 75%)}
+.allrc button:active{transform:translateY(1px)}
+.allrc .ic{flex:none;width:36px;height:36px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.allrc .ic svg{width:20px;height:20px}
+.allrc .t1{display:block;font:800 20px/1.05 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.allrc .t2{display:block;font:12px var(--mono);color:var(--muted);margin-top:2px}
+.allrc .go{margin-left:auto;font:700 18px var(--body);color:var(--accent)}
+.rc .rtitle{font:800 44px/0.95 var(--display);text-transform:uppercase;letter-spacing:.01em;margin:0 0 8px}
+.rc .rtitle span{color:var(--accent)}
+.rc .rhint{margin:-2px 0 10px;font-size:13px;color:var(--muted)} .rc .rhint b{color:var(--ink)}
+@media (max-width:520px){.rc .rtitle{font-size:36px}}
+.allpill{display:inline-block;font:700 10px/18px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);margin-left:8px;vertical-align:1px}
+/* BP-42: week arrows and league toggles inside the review (replaced the per-league recap buttons) */
+.rnav{display:flex;flex-direction:column;gap:8px}
+.wkpick{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--mono);color:var(--muted)}
+.wkpick button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;width:30px;height:28px;font:700 15px/1 var(--body);cursor:pointer}
+.wkpick button:disabled{opacity:.3;cursor:default}
+.wkpick span{min-width:64px;text-align:center}
+.lgtog{display:flex;gap:6px;flex-wrap:wrap}
+.lgtog button{display:inline-flex;align-items:center;gap:6px;background:var(--row2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font:600 13px var(--body);cursor:pointer}
+.lgtog button:hover{border-color:var(--muted)}
+.lgtog button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lgtog .rd{font:700 11px var(--mono)} .lgtog .rd.W{color:var(--good)} .lgtog .rd.L{color:var(--bad)} .lgtog .rd.T{color:var(--warn)}
+.lgtog button[aria-pressed="true"] .rd{color:inherit;opacity:.75}
+.lgtog button.W{border-color:var(--good)} .lgtog button.L{border-color:var(--bad)} .lgtog button.T{border-color:var(--warn)}
+.lgtog button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--accent)}
+.lgtog button.W[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--good)} .lgtog button.L[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--bad)} .lgtog button.T[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--warn)}
+.tile .v.sm{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgt th.srt{cursor:pointer;user-select:none;white-space:nowrap} .lgt th.srt:hover{color:var(--ink)} .lgt th.srt.on{color:var(--accent)}
+.lgt tr.go{cursor:pointer}
+.lgt.wk .sc{font-size:11px;color:var(--muted)} .lgt.wk .res{font-weight:700}
+.card.wide{overflow-x:auto}
+@media (max-width:520px){.lgt.wk td,.lgt.wk th{padding:6px 6px}.lgt.wk th{font-size:10px;letter-spacing:.03em}} .lgt tr.go:hover td{background:rgba(255,255,255,.03)}
+.lgt td .res.W{color:var(--good)} .lgt td .res.L{color:var(--bad)} .lgt td .res.T{color:var(--warn)}
 dialog.recap{width:min(720px,calc(100vw - 16px));max-height:min(92vh,980px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
 dialog.recap:focus{outline:none}
 .rc .x:focus:not(:focus-visible){outline:none}
@@ -280,6 +313,7 @@ details.anotes[data-k=notesOpen] .cn{color:var(--info)}
     <div class="live" id="live" hidden><button id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg><span>Refresh</span></button><span class="msg" id="liveMsg" role="status"></span></div>
     <nav class="weeks" id="weeks" aria-label="Week" hidden></nav>
     <div class="byes" id="byes"></div>
+    <div class="allrc" id="allrc" hidden></div>
   </header>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <div class="sample" id="sample" hidden>Sample data: these are made-up test players, not your real rosters. Run <code>python3 benchpress.py</code> on your Mac and this fills in.</div>
@@ -451,6 +485,7 @@ function render() {
   $("#byes").innerHTML = "Byes: " + (DATA.byes.length ? DATA.byes.map(t => '<span class="chip">' + esc(t) + '</span>').join("") : "none");
   // pages without recaps (anyone not in batch_users, e.g. live/?u= pages) get the subscriber note instead
   $("#subscribe").hidden = !!(RECAPS && Object.keys(RECAPS.weeks || {}).length);
+  allButton();
   $("#tabs").innerHTML = DATA.leagues.map(l => {
     const n = l.alerts.filter(bubbles).length;
     // record under the name, and a small meter inset above the bottom edge (kept clear of the rounded ends):
@@ -477,7 +512,7 @@ function render() {
     '<div class="me">' + esc(L.team_name) + ' · ' + esc(L.record) + ' · ' + L.pf + ' PF</div>' + (() => {
       const e = seasonEff([L.id]);
       return e ? '<div class="eff">Season efficiency <b class="' + effCls(e.eff, e.avg) + '">' + e.eff.toFixed(1) + '%</b> · league avg <b class="' + effCls(e.avg) + '">' + e.avg.toFixed(1) + '%</b></div>' : "";
-    })() + recapButtons(L) + '</div>';
+    })() + '</div>';
   // Once any game in the matchup has started, the big numbers are real points so far
   // and the projected final (real points + projections for players yet to play) sits underneath.
   const started = L.any_locked || !!(o && o.started);
@@ -575,7 +610,6 @@ function render() {
   $("#panel").innerHTML = h;
   document.querySelectorAll("#panel details.anotes").forEach(d => d.addEventListener("toggle", () => store.set(d.dataset.k, d.open ? "1" : "0")));
   document.querySelectorAll("#panel .seg button").forEach(b => b.onclick = () => { mode = b.dataset.m; store.set("mode", mode); render(); });
-  document.querySelectorAll(".rbtns button").forEach(b => b.onclick = () => openRecap(+b.dataset.rw, L.id));
   // tap (or Enter on) a player row for the player pop-up
   document.querySelectorAll("#panel .prow[data-pid]").forEach(el => {
     el.onclick = () => openPlayer(el.dataset.pid, L.id);
@@ -586,8 +620,8 @@ function render() {
 }
 
 // ---- Week recap (BP-32) -------------------------------------------------------------------------
-// Built by the Python run once every game of a week is final (recap.py). "Previous Week Recap" opens the
-// week before the one on screen; the "Week N Recap" button only shows once week N is over and its recap exists.
+// Built by the Python run once every game of a week is final (recap.py). Opened from the Week N Review button at the
+// top of the page (BP-42), which starts on All leagues; the league toggles and week arrows inside switch the view.
 function ord(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 function recapOf(w, id) {
   if (!RECAPS || String(RECAPS.season) !== String(DATA.season)) return null;
@@ -616,25 +650,18 @@ function seasonEff(ids) {
            n: pts.length, leagues: ids.filter(id => ((RECAPS.trend || {})[id] || []).length).length };
 }
 const RC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>';
-function recapButtons(L) {
-  const w = DATA.week, prev = recapOf(w - 1, L.id), cur = recapOf(w, L.id);
-  if (!prev && !cur) return "";
-  return '<div class="rbtns">' +
-    (prev ? '<button type="button" data-rw="' + (w - 1) + '" title="Week ' + (w - 1) + ' recap">' + RC_ICON + 'Previous Week Recap</button>' : '') +
-    (cur ? '<button type="button" data-rw="' + w + '" title="Week ' + w + ' recap">' + RC_ICON + 'Week ' + w + ' Recap</button>' : '') + '</div>';
-}
-
 let recapTab = store.get("recapTab", "summary");
 let recapAt = null;
 function openRecap(w, id) {
   recapAt = { w, id };
+  allShown = allWeek();  // closing the review (any league or week in it) keeps it closed for the week just played
   drawRecap();
   const d = $("#recap");
   if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
   d.focus();  // focus the pop-up itself, so the × doesn't open looking pressed (keyboard Tab still reaches it)
   d.scrollTop = 0;
 }
-function closeRecap() { const d = $("#recap"); if (d.close) d.close(); else d.removeAttribute("open"); }
+function closeRecap() { allClosed(); const d = $("#recap"); if (d.close) d.close(); else d.removeAttribute("open"); }
 
 const f1 = x => (+x || 0).toFixed(1);
 function rcRow(slot, label, e, best) {
@@ -654,7 +681,8 @@ function rcNotes(list, labels) {
 }
 
 // Running efficiency: yours (solid, accent) and the league average (dashed), one point per finished week.
-function effChart(trend, sel) {
+function effChart(trend, sel, lab) {
+  lab = lab || ["You", "League average"];
   if (!trend.length) return "";
   const W = 640, H = 210, l = 40, r = 14, t = 12, b = 28;
   const vals = trend.flatMap(p => [p.eff, p.avg]);
@@ -672,7 +700,7 @@ function effChart(trend, sel) {
   g += '<path d="' + path("avg") + '" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>';
   g += '<path d="' + path("eff") + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>';
   trend.forEach(p => g += '<circle cx="' + x(p.w) + '" cy="' + y(p.eff) + '" r="' + (p.w === sel ? 6 : 4) + '" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>');
-  return '<div class="chart" id="effChart"><div class="lg"><span><i></i>You</span><span><i class="avg"></i>League average</span><span>Week number: <b style="color:var(--good)">win</b> / <b style="color:var(--bad)">loss</b></span></div>' +
+  return '<div class="chart" id="effChart"><div class="lg"><span><i></i>' + lab[0] + '</span><span><i class="avg"></i>' + lab[1] + '</span><span>Week number: <b style="color:var(--good)">win</b> / <b style="color:var(--bad)">loss</b></span></div>' +
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Lineup efficiency by week: ' +
     trend.map(p => "week " + p.w + " " + p.eff + "%").join(", ") + '">' + g +
     '<rect id="effHit" x="' + l + '" y="0" width="' + (W - l - r) + '" height="' + H + '" fill="transparent"/></svg>' +
@@ -701,14 +729,16 @@ function wireChart(trend) {
 }
 
 function drawRecap() {
+  if (recapAt.id === ALL) return drawAll();
   const { w, id } = recapAt, r = recapOf(w, id), d = $("#recap");
   const L = DATA.leagues.find(l => l.id === id) || { short: "" };
   if (!r) { d.innerHTML = '<div class="rc"><p>No recap for week ' + w + '.</p></div>'; return; }
   const resWord = { W: "Won", L: "Lost", T: "Tied" }[r.res] || "Final";
-  let h = '<div class="rc"><div class="top"><div><div class="eyebrow">Week ' + w + ' Recap · ' + esc(L.short) + '</div>' +
+  let h = '<div class="rc"><div class="top"><div>' +
+    '<div class="rtitle">Weekly <span>Review</span></div><p class="rhint">Close the review to view your lineups.</p><div class="eyebrow">Week ' + w + ' · ' + esc(L.short) + '</div>' +
     '<h3><span class="res ' + (r.res || "") + '">' + resWord + '</span> ' + f1(r.pts) + (r.opp ? ' – ' + f1(r.opp.pts) : '') + '</h3>' +
     '<div class="vs">' + (r.opp ? 'vs ' + esc(r.opp.team) + (r.opp.owner && r.opp.owner !== r.opp.team ? ' (' + esc(r.opp.owner) + ')' : '') : 'No matchup this week') + '</div></div>' +
-    '<button class="x" type="button" aria-label="Close recap">×</button></div>';
+    '<button class="x" type="button" aria-label="Close review">×</button></div>' + rnav(w, id);
   const tabs = [["summary", "Summary"], ["players", "Players"], ["trends", "Trends"]];
   if (!tabs.some(t => t[0] === recapTab)) recapTab = "summary";
   h += '<div class="seg" role="tablist">' + tabs.map(t => '<button type="button" role="tab" data-rt="' + t[0] + '" aria-pressed="' + (recapTab === t[0]) + '">' + t[1] + '</button>').join("") + '</div>';
@@ -764,15 +794,15 @@ function drawRecap() {
     h += r.beat.length
       ? rcNotes(r.beat.map(x => ({ k: "bad", t: x.b + " scored " + f1(x.bp) + " on your bench, " + f1(x.gain) + " more than " + x.s + " (" + f1(x.sp) + ") at " + x.slot + "." })), { bad: "Bench:" })
       : rcNotes([{ k: "good", t: "No bench player outscored a starter he could have replaced." }], { good: "Clean" });
+    h += '<div class="sect"><span>League efficiency this week</span></div><div class="card"><table class="lgt">' +
+      (r.teams || []).map((t, i) => '<tr class="' + (t.me ? "me" : "") + '"><td class="n">' + (i + 1) + '</td><td>' + esc(t.team) + '</td>' +
+        '<td style="width:30%"><div class="bar"><span style="width:' + t.eff + '%"></span></div></td><td class="n">' + effSpan(t.eff, null, lg.avg_eff) + '</td><td class="n">' + f1(t.pts) + '</td></tr>').join("") +
+      '</table></div>';
     const notes = r.notes.filter(n => DATA.kp !== false || !/^pitts/.test(n.k));  // saved recaps keep the note; the flag hides it
     // grouped: Kyle Pitts first (BP-47), then Nice, Told Ya, Ouch, Missed call (each group keeps its own order)
     const rank = { pitts: -1, pittsok: -1, good: 0, told: 1, bad: 2, miss: 3, info: 4 };
     notes.sort((a, b) => (rank[a.k] ?? 9) - (rank[b.k] ?? 9));
     h += '<div class="sect"><span>Notes</span></div>' + rcNotes(notes, { pitts: "Kyle Pitts, Really?!", pittsok: "Kyle Pitts Alert!", good: "Nice", told: "Told Ya", bad: "Ouch", miss: "Missed call", info: "Note" });
-    h += '<div class="sect"><span>League efficiency this week</span></div><div class="card"><table class="lgt">' +
-      (r.teams || []).map((t, i) => '<tr class="' + (t.me ? "me" : "") + '"><td class="n">' + (i + 1) + '</td><td>' + esc(t.team) + '</td>' +
-        '<td style="width:30%"><div class="bar"><span style="width:' + t.eff + '%"></span></div></td><td class="n">' + effSpan(t.eff, null, lg.avg_eff) + '</td><td class="n">' + f1(t.pts) + '</td></tr>').join("") +
-      '</table></div>';
     h += '<p class="legend">Efficiency = your points ÷ the most you could have scored with the best legal lineup from your roster that week (bench included, taxi squad left out). 100% means you started the best lineup.</p>';
   } else if (recapTab === "players") {
     h += '<div class="sect"><span>Starters</span><span>Points</span></div><div class="card">' + r.st.map(s => rcRow(s.slot, s.label, s.p, false)).join("") + '</div>';
@@ -802,11 +832,259 @@ function drawRecap() {
   }
   d.innerHTML = h + '</div>';
   d.querySelector(".x").onclick = closeRecap;
+  wireNav(d);
   d.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => { recapTab = b.dataset.rt; store.set("recapTab", recapTab); drawRecap(); });
   if (recapTab === "trends" && trend.length) wireChart(trend);
 }
 // a tap on the dimmed backdrop (outside the recap) closes it
 document.addEventListener("click", ev => { const d = $("#recap"); if (d && ev.target === d) closeRecap(); });
+
+// ---- All-leagues weekly review (BP-42) ------------------------------------------------------------
+// One review across every league on the page, for the latest finished week, built from the same saved recaps as the
+// league recaps (no new Python data). The button sits at the top of the page. On Tuesday and Wednesday (the device's
+// time) it opens by itself once per week; after it's closed it stays closed for that week (localStorage, like the notes).
+const ALL = "*";
+let allShown = null;  // week of the all-leagues review on screen, so closing it can be remembered
+let allTab = store.get("allTab", "summary");
+let lgSort = { wk: null, ss: null };  // Leagues tab sort, per table: {k, up}; null = default order
+const PITTS = "7553";  // Kyle Pitts Sr. (analysis.PITTS_ID)
+const pct1 = v => (+v).toFixed(1) + "%";
+const sgn = v => (v >= 0 ? "+" : "") + v.toFixed(1);
+function avgOf(list, f) { return list.length ? list.reduce((a, x) => a + f(x), 0) / list.length : null; }
+// the week that opens by itself on Tuesday and Wednesday: the latest recap week, only while it's the week just played
+// (the button at the top always opens the latest recap week; the arrows in the review reach older ones)
+function allWeek() {
+  const ws = recapWeeks(), cw = DATA.current_week || DATA.week;
+  return ws.length && ws[ws.length - 1] >= cw - 1 ? ws[ws.length - 1] : null;
+}
+// weeks with a recap for any league on the page (oldest first), and the latest one up to the current week
+function recapWeeks() {
+  if (!RECAPS || String(RECAPS.season) !== String(DATA.season) || DATA.placeholder) return [];
+  const cw = DATA.current_week || DATA.week;
+  return Object.keys(RECAPS.weeks || {}).map(Number).filter(w => w <= cw && allOf(w).length).sort((a, b) => a - b);
+}
+// top of every review: week arrows, then "All leagues" and one toggle per league (with its W/L that week)
+function rnav(w, id) {
+  const ws = recapWeeks(), i = ws.indexOf(w);
+  return '<div class="rnav"><div class="wkpick"><button type="button" data-wk="' + (i > 0 ? ws[i - 1] : "") + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="Previous week">‹</button>' +
+    '<span>Week ' + w + '</span><button type="button" data-wk="' + (i >= 0 && i < ws.length - 1 ? ws[i + 1] : "") + '"' + (i >= 0 && i < ws.length - 1 ? '' : ' disabled') + ' aria-label="Next week">›</button></div>' +
+    '<div class="lgtog" role="group" aria-label="League">' +
+    '<button type="button" data-lg="' + ALL + '" aria-pressed="' + (id === ALL) + '">All leagues</button>' +
+    allOf(w).map(x => '<button type="button" class="' + (x.r.res || "") + '" data-lg="' + esc(x.L.id) + '" aria-pressed="' + (id === x.L.id) + '">' + esc(x.L.short) +
+      ' <span class="rd ' + (x.r.res || "") + '">' + (x.r.res || "–") + '</span></button>').join("") + '</div></div>';
+}
+// switching between All leagues and one league keeps the same tab position: Summary and Trends stay put, and the
+// middle tab maps across (All leagues' Leagues <-> a league's Players)
+function showLeague(id) {
+  if (id === recapAt.id) return;
+  if (recapAt.id === ALL && id !== ALL) { recapTab = { summary: "summary", leagues: "players", trends: "trends" }[allTab] || "summary"; store.set("recapTab", recapTab); }
+  if (recapAt.id !== ALL && id === ALL) { allTab = { summary: "summary", players: "leagues", trends: "trends" }[recapTab] || "summary"; store.set("allTab", allTab); }
+  recapAt.id = id;
+  drawRecap();
+}
+function wireNav(d) {
+  d.querySelectorAll("[data-lg]").forEach(b => b.onclick = () => showLeague(b.dataset.lg));
+  d.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => {
+    if (!b.dataset.wk) return;
+    const w = +b.dataset.wk;
+    recapAt = { w, id: recapAt.id === ALL || recapOf(w, recapAt.id) ? recapAt.id : ALL };  // stay on the league if it has that week
+    drawRecap();
+  });
+}
+function allOf(w) { return DATA.leagues.map(L => ({ L, r: recapOf(w, L.id) })).filter(x => x.r); }
+function recW(list) {  // "3-1" / "2-1-1"
+  const c = { W: 0, L: 0, T: 0 };
+  list.forEach(x => { if (c[x] != null) c[x]++; });
+  return c.W + "-" + c.L + (c.T ? "-" + c.T : "");
+}
+function recCls(list) { const w = list.filter(x => x === "W").length, l = list.filter(x => x === "L").length; return w > l ? "W" : l > w ? "L" : "T"; }
+// combined trend: one point per finished week, averaged over the leagues that had a recap that week
+function allTrend(upTo) {
+  const by = {};
+  DATA.leagues.forEach(L => ((RECAPS.trend || {})[L.id] || []).forEach(p => { if (p.w <= upTo) (by[p.w] = by[p.w] || []).push(p); }));
+  return Object.keys(by).map(Number).sort((a, b) => a - b).map(w => {
+    const ps = by[w], res = ps.map(p => p.res);
+    return { w, eff: +avgOf(ps, p => p.eff).toFixed(1), avg: +avgOf(ps, p => p.avg).toFixed(1),
+             pts: ps.reduce((a, p) => a + p.pts, 0), opt: ps.reduce((a, p) => a + p.opt, 0),
+             res: recCls(res), rec: recW(res), bp: avgOf(ps.filter(p => p.bp > 0), p => p.bp), n: ps.length, all: ps };
+  });
+}
+function allButton() {
+  const box = $("#allrc"), w = recapWeeks().slice(-1)[0];
+  if (!box) return;
+  if (!w) { box.hidden = true; box.innerHTML = ""; return; }
+  const xs = allOf(w), eff = avgOf(xs, x => x.r.eff), lav = avgOf(xs, x => (x.r.lg || {}).avg_eff);
+  box.hidden = false;
+  box.innerHTML = '<button type="button" aria-label="Open your week ' + w + ' review">' +
+    '<span class="ic">' + RC_ICON + '</span><span><span class="t1">Week ' + w + ' Review</span>' +
+    '<span class="t2">' + (xs.length === 1 ? 'Your league' : 'All ' + xs.length + ' leagues') + ' · went ' + recW(xs.map(x => x.r.res)) +
+    ' · <span class="' + effCls(eff, lav) + '">' + pct1(eff) + '</span> efficiency</span></span><span class="go">›</span></button>';
+  box.querySelector("button").onclick = () => openRecap(w, ALL);
+}
+// leagues where Kyle Pitts Sr. is on the roster: this week's lineup page (lineup, bench, IR/taxi) or that week's recap
+function pittsLeagues(xs) {
+  return xs.filter(({ L, r }) => {
+    const ids = [];
+    (L.lineup || []).forEach(s => ["rec", "cur", "sleeper"].forEach(k => s[k] && ids.push(s[k].id)));
+    (L.bench || []).concat(L.stash || []).forEach(p => ids.push(p.id));
+    (r.st || []).forEach(s => s.p && ids.push(s.p.id));
+    (r.bn || []).forEach(e => ids.push(e.id));
+    return ids.map(String).includes(PITTS);
+  });
+}
+function drawAll() {
+  const w = recapAt.w, d = $("#recap"), xs = allOf(w);
+  if (!xs.length) { d.innerHTML = '<div class="rc"><p>No recaps for week ' + w + '.</p></div>'; return; }
+  const res = xs.map(x => x.r.res), rc = recCls(res);
+  const tot = xs.reduce((a, x) => a + (+x.r.pts || 0), 0);
+  const word = rc === "W" ? "Went" : rc === "L" ? "Went" : "Split";
+  let h = '<div class="rc"><div class="top"><div><div class="rtitle">Weekly <span>Review</span></div><p class="rhint">Close the review to view your lineups.</p><div class="eyebrow">Week ' + w + '<span class="allpill">All leagues</span></div>' +
+    '<h3>' + word + ' <span class="res ' + rc + '">' + recW(res) + '</span></h3>' +
+    '<div class="vs">Every team you have, all ' + xs.length + ' league' + (xs.length === 1 ? '' : 's') + ' · ' + f1(tot) + ' total points</div></div>' +
+    '<button class="x" type="button" aria-label="Close review">×</button></div>' + rnav(w, ALL);
+  const tabs = [["summary", "Summary"], ["leagues", "Leagues"], ["trends", "Trends"]];
+  if (!tabs.some(t => t[0] === allTab)) allTab = "summary";
+  h += '<div class="seg" role="tablist">' + tabs.map(t => '<button type="button" role="tab" data-at="' + t[0] + '" aria-pressed="' + (allTab === t[0]) + '">' + t[1] + '</button>').join("") + '</div>';
+  const trend = allTrend(w);
+  const eff = avgOf(xs, x => x.r.eff), lav = avgOf(xs, x => (x.r.lg || {}).avg_eff);
+  // best and worst league: efficiency against that league's own average (shallow benches make high efficiency easy)
+  const rel = x => x.r.eff - ((x.r.lg || {}).avg_eff || 0);
+  const ranked = xs.slice().sort((a, b) => rel(b) - rel(a));
+
+  if (allTab === "summary") {
+    const season = trend.flatMap(p => p.all.map(q => q.res));
+    const left = xs.reduce((a, x) => a + (+x.r.left || 0), 0), opt = xs.reduce((a, x) => a + (+x.r.opt || 0), 0);
+    h += '<div class="tiles">' +
+      '<div class="tile"><div class="k">Efficiency</div><div class="v ' + effCls(eff, lav) + '">' + pct1(eff) + '</div><div class="s">average of your ' + xs.length + ' team' + (xs.length === 1 ? '' : 's') + ' · their leagues avg ' + effSpan(lav, pct1(lav)) + '</div></div>' +
+      '<div class="tile"><div class="k">Record</div><div class="v res ' + rc + '">' + recW(res) + '</div><div class="s">this week · season ' + recW(season) + '</div></div>' +
+      '<div class="tile"><div class="k">Left on the bench</div><div class="v">' + f1(left) + '</div><div class="s">' + (left > 0.05 ? 'points, out of ' + f1(opt) + ' possible' : 'You started the best lineup everywhere') + '</div></div></div>';
+    if (ranked.length > 1) {
+      const tile = (k, x) => '<div class="tile"><div class="k">' + k + '</div><div class="v sm">' + esc(x.L.short) + '</div><div class="s">' +
+        effSpan(x.r.eff, pct1(x.r.eff), (x.r.lg || {}).avg_eff) + ' efficiency (' + sgn(rel(x)) + ' vs league avg) · ' + ord((x.r.lg || {}).eff_rank) + ' of ' + (x.r.lg || {}).n +
+        ' · ' + ({ W: "won", L: "lost", T: "tied" }[x.r.res] || "final") + ' ' + f1(x.r.pts) + (x.r.opp ? '–' + f1(x.r.opp.pts) : '') + '</div></div>';
+      h += '<div class="tiles two">' + tile("Best league", ranked[0]) + tile("Worst league", ranked[ranked.length - 1]) + '</div>';
+    }
+    // Bench Press Stats across every team: the lineup Bench Press recommended, this week and over the season
+    const bpx = xs.filter(x => x.r.bp && x.r.bp.pts > 0);
+    if (bpx.length) {
+      const bpw = avgOf(bpx, x => x.r.bp.eff), myw = avgOf(bpx, x => x.r.eff);
+      const sp = trend.flatMap(p => p.all.filter(q => q.bp > 0));
+      const bps = avgOf(sp, q => q.bp), mys = avgOf(sp, q => q.eff), lgs = avgOf(sp, q => q.avg);
+      h += '<div class="sect"><span>Bench Press Stats</span><span>all leagues</span></div><div class="tiles two">' +
+        '<div class="tile"><div class="k">Bench Press lineups</div><div class="v ' + effCls(bpw, lav) + '">' + pct1(bpw) + '</div><div class="s">average over your ' + bpx.length + ' team' + (bpx.length === 1 ? '' : 's') + ' this week · yours ' + effSpan(myw, pct1(myw), lav) + '</div></div>' +
+        '<div class="tile"><div class="k">Season Bench Press lineups</div><div class="v ' + effCls(bps, lgs) + '">' + (bps == null ? '–' : pct1(bps)) + '</div><div class="s">average over ' + sp.length + ' matchups · yours ' + (mys == null ? '–' : effSpan(mys, pct1(mys), lgs)) + '</div></div></div>';
+    }
+    // highlights across every league
+    const notes = [];
+    if (DATA.kp !== false) {
+      const kp = pittsLeagues(xs);
+      if (kp.length) {
+        const st = kp.filter(({ r }) => (r.st || []).some(s => s.p && String(s.p.id) === PITTS));
+        const pts = st.map(({ r }) => f1((r.st.find(s => s.p && String(s.p.id) === PITTS).p || {}).pts));
+        notes.push({ k: "pitts", t: "You have Kyle Pitts Sr. in " + kp.length + " league" + (kp.length === 1 ? "" : "s") + "... why?" +
+          (!st.length ? " At least you kept him on the bench."
+            : " And you started him" + (kp.length === 1 ? "" : st.length === kp.length ? " in all " + st.length + " of them" : " in " + st.length + " of them") +
+              " (" + pts.join(" and ") + " points). We have questions.") });
+      }
+    }
+    const mvp = xs.flatMap(({ L, r }) => (r.st || []).filter(s => s.p).map(s => ({ L, p: s.p }))).sort((a, b) => (b.p.pts || 0) - (a.p.pts || 0))[0];
+    if (mvp) notes.push({ k: "good", t: mvp.p.name + " led all your teams with " + f1(mvp.p.pts) + " in " + mvp.L.short + " (projected " + f1(mvp.p.adj) + ")." });
+    const close = xs.filter(x => x.r.res === "W" && x.r.opp && x.r.pts - x.r.opp.pts < 5);
+    if (close.length) notes.push({ k: "good", t: "Survived by less than 5 in " + close.map(x => x.L.short).join(" and ") + "." });
+    const told = xs.reduce((a, x) => a + (x.r.notes || []).filter(n => n.k === "told").length, 0);
+    if (told) notes.push({ k: "told", t: "Bench Press said to start " + told + " bench player" + (told === 1 ? "" : "s") + " who outscored the starter you kept. Each league\'s review has the details." });
+    const blew = xs.filter(x => x.r.res === "L" && x.r.opp && x.r.opt > x.r.opp.pts);
+    if (blew.length) notes.push({ k: "bad", t: "Your best possible lineup would have won in " + blew.map(x => x.L.short).join(" and ") + ". The bench cost you " + (blew.length === 1 ? "that one" : "those") + "." });
+    const miss = xs.flatMap(({ L, r }) => (r.beat || []).map(b => ({ L, b }))).sort((a, b) => b.b.gain - a.b.gain)[0];
+    if (miss) notes.push({ k: "miss", t: "Costliest bench call: " + miss.b.b + " scored " + f1(miss.b.bp) + " on your " + miss.L.short + " bench, " + f1(miss.b.gain) + " more than " + miss.b.s + " at " + miss.b.slot + "." });
+    if (notes.length) h += '<div class="sect"><span>Notes</span></div>' + rcNotes(notes, { pitts: "Kyle Pitts Alert!", good: "Nice", told: "Told Ya", bad: "Ouch", miss: "Missed call" });
+    h += '<p class="legend">This review covers every league on your page. Efficiency = points ÷ the most you could have scored with the best legal lineup, averaged over your teams. ' +
+      'Best and worst league compare each team\'s efficiency with its own league\'s average, since shallow benches make high efficiency easier in some leagues. Use the league buttons at the top (or tap a league in the Leagues tab) for that league\'s full review.</p>';
+  } else if (allTab === "leagues") {
+    // sortable: tap a column header (again to flip it). Default = best to worst against each league's own average.
+    const ws = lgSort.wk, ss = lgSort.ss;
+    const th = (tbl, k, label) => {
+      const on = lgSort[tbl] && lgSort[tbl].k === k;
+      return '<th class="n srt' + (on ? ' on' : '') + '" data-sort="' + tbl + ':' + k + '" role="button" tabindex="0" title="Sort by ' + label + '">' + label + (on ? (lgSort[tbl].up ? ' ▴' : ' ▾') : '') + '</th>';
+    };
+    const resV = x => ({ W: 2, T: 1, L: 0 }[x.r.res] || 0) * 1000 + (x.r.opp ? x.r.pts - x.r.opp.pts : 0);
+    const wkKey = { res: resV, eff: x => x.r.eff, erank: x => -((x.r.lg || {}).eff_rank || 99) / ((x.r.lg || {}).n || 1),
+                    rank: x => -((x.r.lg || {}).pts_rank || 99) / ((x.r.lg || {}).n || 1) };
+    const wrows = ws ? ranked.slice().sort((a, b) => (wkKey[ws.k](b) - wkKey[ws.k](a)) * (ws.up ? -1 : 1)) : ranked;
+    h += '<div class="sect"><span>Week ' + w + ' by league</span><span>' + (ws ? 'sorted' : 'best to worst') + '</span></div><div class="card wide"><table class="lgt wk"><tr><th>League</th>' +
+      th("wk", "res", "Result") + th("wk", "eff", "Eff") + th("wk", "erank", "Eff rank") + th("wk", "rank", "Rank") + '</tr>' +
+      wrows.map(x => '<tr class="go" data-lid="' + esc(x.L.id) + '" tabindex="0"><td>' + esc(x.L.short) + '<div style="font:11px var(--mono);color:var(--muted)">' + sgn(rel(x)) + ' vs avg</div></td>' +
+        '<td class="n"><span class="res ' + (x.r.res || "") + '">' + (x.r.res || "–") + '</span><div class="sc">' + f1(x.r.pts) + (x.r.opp ? '–' + f1(x.r.opp.pts) : '') + '</div></td>' +
+        '<td class="n">' + effSpan(x.r.eff, null, (x.r.lg || {}).avg_eff) + '</td><td class="n">' + ord((x.r.lg || {}).eff_rank) + '/' + (x.r.lg || {}).n + '</td>' +
+        '<td class="n">' + ((x.r.lg || {}).pts_rank ? ord(x.r.lg.pts_rank) + '/' + x.r.lg.n : '–') + '</td></tr>').join("") + '</table></div>';
+    const srows0 = DATA.leagues.map(L => {
+      const ps = ((RECAPS.trend || {})[L.id] || []).filter(p => p.w <= w);
+      const c = { W: 0, L: 0, T: 0 }; ps.forEach(p => { if (c[p.res] != null) c[p.res]++; });
+      return ps.length ? { L, n: ps.length, eff: avgOf(ps, p => p.eff), avg: avgOf(ps, p => p.avg), rec: recW(ps.map(p => p.res)), wp: (c.W + c.T / 2) / ps.length } : null;
+    }).filter(Boolean).sort((a, b) => (b.eff - b.avg) - (a.eff - a.avg));
+    const ssKey = { rec: x => x.wp, eff: x => x.eff, avg: x => x.avg };
+    const srows = ss ? srows0.slice().sort((a, b) => (ssKey[ss.k](b) - ssKey[ss.k](a)) * (ss.up ? -1 : 1)) : srows0;
+    if (srows.length) {
+      h += '<div class="sect"><span>Season by league</span><span>through week ' + w + '</span></div><div class="card"><table class="lgt"><tr><th>League</th>' +
+        th("ss", "rec", "Record") + th("ss", "eff", "Eff") + th("ss", "avg", "Lg avg") + '</tr>' +
+        srows.map(s => '<tr class="go" data-lid="' + esc(s.L.id) + '" tabindex="0"><td>' + esc(s.L.short) + '</td><td class="n">' + s.rec + '</td><td class="n">' + effSpan(s.eff, pct1(s.eff), s.avg) + '</td><td class="n">' + pct1(s.avg) + '</td></tr>').join("") + '</table></div>';
+    }
+    h += '<p class="legend">Tap a column header to sort (tap again to flip it). Eff rank = where your efficiency ranked among the managers in that league; Rank = where your points ranked. Records count only weeks with a recap. Tap a league for its full week ' + w + ' review.</p>';
+  } else {
+    h += '<div class="sect"><span>Efficiency by week, all leagues</span></div>' + effChart(trend, w, ["Your teams (avg)", "Their leagues (avg)"]);
+    const tn = [];
+    if (trend.length) {
+      const a = avgOf(trend.flatMap(p => p.all), q => q.eff), la = avgOf(trend.flatMap(p => p.all), q => q.avg);
+      const last = trend.slice(-3);
+      if (last.length === 3 && last[0].eff > last[1].eff && last[1].eff > last[2].eff)
+        tn.push({ k: "bad", t: "Your efficiency across all leagues has dropped 3 weeks in a row (" + last.map(p => p.eff + "%").join(" → ") + ")." });
+      else if (last.length === 3 && last[0].eff < last[1].eff && last[1].eff < last[2].eff)
+        tn.push({ k: "good", t: "Your efficiency across all leagues has climbed 3 weeks in a row (" + last.map(p => p.eff + "%").join(" → ") + "). Keep it up." });
+      tn.push({ k: a >= la ? "good" : "bad", t: "Season average " + a.toFixed(1) + "% over " + trend.reduce((s, p) => s + p.n, 0) + " matchups through week " + w + ", vs " + la.toFixed(1) + "% for your leagues." });
+      const bw = trend.slice().sort((x, y) => (y.eff - y.avg) - (x.eff - x.avg));
+      if (bw.length > 1) tn.push({ k: "info", t: "Best week: " + bw[0].w + " (" + bw[0].eff + "%, went " + bw[0].rec + "). Worst week: " + bw[bw.length - 1].w + " (" + bw[bw.length - 1].eff + "%, went " + bw[bw.length - 1].rec + ")." });
+    }
+    h += rcNotes(tn, { good: "Trend", bad: "Trend", info: "Weeks" });
+    // hot and cold runs from every league, one line per player
+    const seen = new Set(), runs = [];
+    xs.forEach(({ r }) => (r.trends || []).forEach(t => { if (!seen.has(t.id)) { seen.add(t.id); runs.push(t); } }));
+    runs.sort((a, b) => (a.k !== "hot") - (b.k !== "hot") || Math.abs(b.l3 - b.avg) - Math.abs(a.l3 - a.avg));
+    h += '<div class="sect"><span>Hot and cold runs</span><span>all rosters</span></div>' +
+      (runs.length ? rcNotes(runs.slice(0, 8), { hot: "Hot", cold: "Cold" }) : rcNotes([{ k: "info", t: "Nobody on your rosters is on a notable hot or cold run." }], {}));
+    h += '<p class="legend">The solid line averages your teams\' efficiency each week; the dashed line averages those leagues\' averages. Week number color: more wins than losses that week in green, more losses in red.</p>';
+  }
+  d.innerHTML = h + '</div>';
+  d.querySelector(".x").onclick = closeRecap;
+  wireNav(d);
+  d.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { allTab = b.dataset.at; store.set("allTab", allTab); drawRecap(); d.scrollTop = 0; });
+  d.querySelectorAll("th[data-sort]").forEach(th => {
+    const go = () => {
+      const [t, k] = th.dataset.sort.split(":"), cur = lgSort[t];
+      lgSort[t] = cur && cur.k === k ? { k, up: !cur.up } : { k, up: false };
+      drawRecap();
+    };
+    th.onclick = go;
+    th.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } };
+  });
+  d.querySelectorAll("tr.go").forEach(tr => {
+    const go = () => { if (recapOf(w, tr.dataset.lid)) { showLeague(tr.dataset.lid); d.scrollTop = 0; } };
+    tr.onclick = go;
+    tr.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } };
+  });
+  if (allTab === "trends" && trend.length) wireChart(trend);
+}
+// once the all-leagues review (or a league recap opened from it) closes, it stays closed for that week
+function shutKey() { return "allShut." + String(DATA.username || DATA.owner || "").toLowerCase(); }
+function allClosed() {
+  if (allShown != null) store.set(shutKey(), DATA.season + "-" + allShown);
+  allShown = null;
+}
+$("#recap").addEventListener("close", allClosed);  // Esc closes the dialog without the ×
+// Tuesday and Wednesday: open the review by itself, until it's been closed once for that week
+function autoOpenAll() {
+  const day = new Date().getDay(), w = allWeek();
+  if ((day === 2 || day === 3) && w && store.get(shutKey(), "") !== DATA.season + "-" + w) openRecap(w, ALL);
+}
 
 // ---- Player pop-up (BP-41) ------------------------------------------------------------------------
 // Tap a player row. The live parts (this week's projection, matchup, notes, start or sit) come from DATA, so they
@@ -1251,6 +1529,7 @@ function setupRefresh() {
   });
 }
 render();
+autoOpenAll();
 setupRefresh();
 </script>
 </body>
