@@ -692,6 +692,227 @@ def main():
         if lw:
             R.save(DATA, tag, season, w, lw)
     recaps = R.page_blob(DATA, tag, season, [L["id"] for L in out_leagues], owner=not other)
+    # season review (BP-42). It's meant for after the fantasy season, once every league's championship is decided.
+    # season_review_users (config) get it any time, to test it; season_review_all: true turns it on for everyone else,
+    # but only once all of their leagues are done. The data below is built for both, and for every page with recaps,
+    # since the weekly review's Trades tab uses the trades and waiver counts (txs) all season.
+    early = tag in {str(u).lower() for u in cfg.get("season_review_users", [])}
+    if recaps.get("weeks"):
+        # next season preview: league type (Sleeper settings.type: 0 redraft, 1 keeper, 2 dynasty) and rostered players' ages
+        types = {lg["league_id"]: (lg.get("settings") or {}).get("type") for lg in leagues}
+        recaps["ltype"] = {L["id"]: types.get(L["id"]) for L in out_leagues}
+        # first playoff week per league: records everywhere are the regular season (weeks before it)
+        recaps["pstart"] = {lg["league_id"]: (lg.get("settings") or {}).get("playoff_week_start") for lg in leagues if lg["league_id"] in recaps["ltype"]}
+        pids = set()
+        for L in out_leagues:
+            for s in L["lineup"]:
+                for k in ("rec", "cur", "sleeper"):
+                    if s.get(k):
+                        pids.add(s[k]["id"])
+            for p in L["bench"] + L["stash"]:
+                pids.add(p["id"])
+        recaps["ages"] = {pid: {"age": players[pid].get("age"), "exp": players[pid].get("years_exp")}
+                          for pid in pids if players.get(pid) and players[pid].get("age")}
+        # final standings, playoff place and your draft picks, per league (BP-42 season review); never stops the build
+        me_id = me.get("user_id")
+        fin, picks, adds, firsts, txs, pstr = {}, {}, {}, {}, {}, {}
+        pos_of = lambda pid: "DEF" if str(pid).isalpha() else A.player_pos(players.get(pid) or meta.get(pid))
+        def name_of(pid):
+            pl = players.get(pid) or meta.get(pid)
+            if str(pid).isalpha():
+                return ((pl or {}).get("first_name", pid) + " " + (pl or {}).get("last_name", "")).strip()
+            return A.player_name(pid, pl)
+        for lg in leagues:
+            lid = lg["league_id"]
+            if lid not in recaps["ltype"]:
+                continue
+            try:
+                ros = S.rosters(lid)
+                mr = next((r for r in ros if r.get("owner_id") == me_id or me_id in (r.get("co_owners") or [])), None)
+                if not mr:
+                    continue
+                sett = lambda r: r.get("settings") or {}
+                pf = lambda r: num(sett(r).get("fpts")) + num(sett(r).get("fpts_decimal")) / 100.0
+                stand = sorted(ros, key=lambda r: (num(sett(r).get("wins")), -num(sett(r).get("losses")), pf(r)), reverse=True)
+                rid = mr.get("roster_id")
+                br = S.winners_bracket(lid)
+                place = None
+                for m in br:
+                    if m.get("p") and m.get("w") and rid in (m.get("w"), m.get("l")):
+                        place = m["p"] if m["w"] == rid else m["p"] + 1
+                ms = sett(mr)
+                fin[lid] = {"place": place, "final": any(m.get("p") == 1 and m.get("w") for m in br),
+                            "playoffs": any(rid in (m.get("t1"), m.get("t2")) for m in br),
+                            # playoff games won and lost (winners bracket, incl. placement games)
+                            "pw": sum(1 for m in br if m.get("w") == rid and rid in (m.get("t1"), m.get("t2"))),
+                            "pl": sum(1 for m in br if m.get("l") == rid and rid in (m.get("t1"), m.get("t2"))),
+                            "reg": stand.index(mr) + 1, "pf_rank": sorted(ros, key=pf, reverse=True).index(mr) + 1, "n": len(ros),
+                            "w": num(ms.get("wins")), "l": num(ms.get("losses")), "t": num(ms.get("ties")), "pf": round(pf(mr), 2)}
+                # waiver claims and free-agent adds that landed on your roster, by the week of the add (first add wins),
+                # plus every team's trades, claims, adds and FAAB spent (Trades & Waivers), and your trades in full
+                got, trades = {}, []
+                act = {r["roster_id"]: {"tr": 0, "wv": 0, "fa": 0, "faab": 0} for r in ros}
+                dropped, picked, drop_wks = {}, {}, {}
+                wk_me = {}  # week -> your trades, claims, adds, FAAB that week (weekly review Trades tab)
+                wks = sorted(int(k) for k in recaps.get("weeks", {}))
+                mus = {w: S.matchups(lid, w, done=w < current_week - 1) for w in wks}
+                for w in wks:
+                    for t in S.transactions(lid, w, done=w < current_week - 1):
+                        if t.get("status") != "complete":
+                            continue
+                        ty, ta, td = t.get("type"), t.get("adds") or {}, t.get("drops") or {}
+                        if ty in ("waiver", "free_agent"):
+                            for r in set(ta.values()):
+                                if r in act:
+                                    act[r]["wv" if ty == "waiver" else "fa"] += 1
+                                    if ty == "waiver":
+                                        act[r]["faab"] += num((t.get("settings") or {}).get("waiver_bid"))
+                                    if r == rid:
+                                        m_ = wk_me.setdefault(w, {"tr": 0, "wv": 0, "fa": 0, "faab": 0})
+                                        m_["wv" if ty == "waiver" else "fa"] += 1
+                                        bid = num((t.get("settings") or {}).get("waiver_bid")) if ty == "waiver" else 0
+                                        m_["faab"] += bid
+                                        # your pickups that week: who, how, the bid and who you dropped (points since added below)
+                                        drop = [name_of(p) for p, r3 in td.items() if r3 == rid]
+                                        for p, r2 in ta.items():
+                                            if r2 == rid:
+                                                m_.setdefault("adds", []).append([str(p), name_of(p), pos_of(p), "wv" if ty == "waiver" else "fa", bid, ", ".join(drop)])
+                            for pid, r in ta.items():
+                                if r == rid and str(pid) not in got:
+                                    got[str(pid)] = w
+                            for pid, r in td.items():  # players you let go (last drop wins), for "players you dropped"
+                                if r == rid:
+                                    dropped[str(pid)] = w
+                                    drop_wks.setdefault(str(pid), []).append(w)
+                            for pid, r in ta.items():  # who picked them up later
+                                if str(pid) in dropped and r != rid:
+                                    picked[str(pid)] = r
+                        elif ty == "trade":
+                            rids = t.get("roster_ids") or []
+                            for r in rids:
+                                if r in act:
+                                    act[r]["tr"] += 1
+                            if rid in rids:
+                                wk_me.setdefault(w, {"tr": 0, "wv": 0, "fa": 0, "faab": 0})["tr"] += 1
+                            dp = t.get("draft_picks") or []
+                            # every trade in the league (friends like to trade): what each team got, from whom
+                            trades.append({"w": w, "me": rid in rids, "sides": [{
+                                "r": r, "got": [[str(p), name_of(p), pos_of(p), td.get(p)] for p, r2 in ta.items() if r2 == r],
+                                "picks": [[d.get("season"), d.get("round"), d.get("previous_owner_id")] for d in dp if d.get("owner_id") == r],
+                                "faab": sum(num(b.get("amount")) * (1 if b.get("receiver") == r else -1)
+                                            for b in (t.get("waiver_budget") or []) if r in (b.get("sender"), b.get("receiver")))} for r in rids]})
+                adds[lid] = got
+                # trade scorecard: starter points after the trade, for you (players you got) and for the team that got
+                # each player you sent
+                start_pts, roster_pts = {}, {}  # (week, roster) -> {pid: pts as a starter} / {pid: pts on the roster, bench too}
+                for w, mu in mus.items():
+                    for m in mu:
+                        pp = m.get("players_points") or {}
+                        roster_pts[(w, m.get("roster_id"))] = {str(p): num(pp.get(p)) for p in (m.get("players") or []) if p}
+                        start_pts[(w, m.get("roster_id"))] = {str(p): num(pp.get(p)) for p in (m.get("starters") or []) if p and p != "0"}
+                for w0, m_ in wk_me.items():  # starter points for you while he was yours, and the week you dropped him (0 = kept)
+                    for a_ in m_.get("adds", []):
+                        dw = min([d for d in drop_wks.get(a_[0], []) if d >= w0] or [0])
+                        a_.append(round(sum(start_pts.get((w, rid), {}).get(a_[0], 0) for w in wks if w >= w0 and (not dw or w < dw)), 2))
+                        a_.append(dw)
+                        a_.append(round(sum(roster_pts.get((w, rid), {}).get(a_[0], 0) for w in wks if w >= w0 and (not dw or w < dw)), 2))
+                for tr in trades:
+                    for sd in tr["sides"]:
+                        for g in sd["got"]:
+                            g.append(round(sum(start_pts.get((w, sd["r"]), {}).get(g[0], 0) for w in wks if w >= tr["w"]), 2))
+                lu = {u["user_id"]: u for u in S.league_users(lid)}
+                tname = {r["roster_id"]: (((lu.get(r.get("owner_id")) or {}).get("metadata") or {}).get("team_name")
+                                          or (lu.get(r.get("owner_id")) or {}).get("display_name") or "Team %s" % r["roster_id"]) for r in ros}
+                for tr in trades:  # roster ids -> team names (and "me" on your side)
+                    for sd in tr["sides"]:
+                        sd["me"] = sd["r"] == rid
+                        sd["team"] = tname.get(sd.pop("r"), "another team")
+                        for g in sd["got"]:
+                            g[3] = tname.get(g[3], "")
+                        for pk in sd["picks"]:
+                            pk[2] = tname.get(pk[2], "")
+                # players you dropped and what they did after (half-PPR points in later weeks, any team or none), and
+                # starter points for whoever picked them up
+                drops = []
+                for pid, w0 in dropped.items():
+                    if pid in got and got[pid] > w0:
+                        continue  # you picked him back up
+                    later = [e for e in logs.get(pid, []) if e["week"] > w0]
+                    pr_ = picked.get(pid)
+                    drops.append([pid, name_of(pid), pos_of(pid), w0, round(sum(e["pts_half"] for e in later), 1), len(later),
+                                  tname.get(pr_, "") if pr_ else "", round(sum(start_pts.get((w, pr_), {}).get(pid, 0) for w in wks if w > w0), 1) if pr_ else 0])
+                drops.sort(key=lambda d: -d[4])
+                rk = lambda f: 1 + sum(1 for r in act if f(act[r]) > f(act[rid]))
+                txs[lid] = {"me": act.get(rid), "n": len(act), "trades": trades, "wk": wk_me, "drops": drops[:25],
+                            "rank_tr": rk(lambda a: a["tr"]), "rank_add": rk(lambda a: a["wv"] + a["fa"]),
+                            "avg_tr": round(sum(a["tr"] for a in act.values()) / max(1, len(act)), 1),
+                            "avg_add": round(sum(a["wv"] + a["fa"] for a in act.values()) / max(1, len(act)), 1),
+                            "avg_faab": round(sum(a["faab"] for a in act.values()) / max(1, len(act)), 1),
+                            "budget": num((lg.get("settings") or {}).get("waiver_budget"))}
+                # position strength: each team's starter points per week at each position; yours vs the league, ranked
+                tot = {}
+                for (w, r), pts in start_pts.items():
+                    for pid, v in pts.items():
+                        ps_ = pos_of(pid)
+                        if ps_:
+                            t_ = tot.setdefault(ps_, {}).setdefault(r, [0.0, set()])
+                            t_[0] += v
+                            t_[1].add(w)
+                ps_out = {}
+                for ps_, by in tot.items():
+                    avg = {r: v[0] / max(1, len(v[1])) for r, v in by.items()}
+                    if rid in avg:
+                        ps_out[ps_] = [round(avg[rid], 2), round(sum(avg.values()) / len(avg), 2), 1 + sum(1 for r in avg if avg[r] > avg[rid]), len(avg)]
+                pstr[lid] = ps_out
+                # next season's 1st-round picks you own: your own (unless it was traded away) plus any you traded for
+                if types.get(lid) in (1, 2):
+                    nxt = str(int(lg.get("season") or season) + 1)
+                    tp = [t for t in S.traded_picks(lid) if str(t.get("season")) == nxt and t.get("round") == 1]
+                    own = not any(t.get("roster_id") == rid for t in tp) or any(t.get("roster_id") == rid and t.get("owner_id") == rid for t in tp)
+                    extra = [t.get("roster_id") for t in tp if t.get("owner_id") == rid and t.get("roster_id") != rid]
+                    firsts[lid] = {"season": nxt, "own": own, "n": int(own) + len(extra), "from": len(extra)}
+                if lg.get("draft_id"):
+                    picks[lid] = {str(x["player_id"]): [x.get("round"), x.get("pick_no")] for x in S.draft_picks(lg["draft_id"])
+                                  if x.get("picked_by") == me_id and x.get("player_id")}
+            except Exception as e:
+                print("  ! season review data for %s failed: %s" % (lid, e))
+        recaps["finish"], recaps["picks"], recaps["adds"], recaps["firsts"] = fin, picks, adds, firsts
+        recaps["txs"], recaps["pstr"] = txs, pstr
+        # Season Awards: each player's season rank at his position and overall (QB/RB/WR/TE together), half PPR like the
+        # rank tags by names, and his NFL team (Favorite Team), for every player in your recaps
+        rp = set()
+        def walk(o):
+            if isinstance(o, dict):
+                if isinstance(o.get("id"), str) and o.get("name"):
+                    rp.add(o["id"])
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        try:
+            walk(recaps.get("weeks", {}))
+        except RecursionError:
+            pass
+        tot_ = {}
+        for pid, log in logs.items():
+            pos = A.player_pos(players.get(pid) or meta.get(pid))
+            if pos in ("QB", "RB", "WR", "TE"):
+                tot_[pid] = sum(e["pts_half"] for e in log)
+        ovr = {pid: i + 1 for i, pid in enumerate(sorted(tot_, key=lambda q: -tot_[q]))}
+        pk_ids = {pid for lp in picks.values() for pid in lp}
+        recaps["ranks"] = {pid: [pos_rank.get(pid), ovr.get(pid), pos_of(pid)] + ([name_of(pid), round(tot_.get(pid, 0), 1)] if pid in pk_ids else [])
+                           for pid in rp | pids | pk_ids if pos_rank.get(pid)}
+        recaps["teams"] = {pid: players[pid]["team"] for pid in rp | pids if (players.get(pid) or {}).get("team")}
+        # a league is done once its championship has a winner (or Sleeper marks the league complete)
+        status = {lg["league_id"]: lg.get("status") for lg in leagues}
+        done = bool(recaps["ltype"]) and all((fin.get(lid) or {}).get("final") or status.get(lid) == "complete" for lid in recaps["ltype"])
+        recaps["season_over"] = done
+        if (early or done) and (early or cfg.get("season_review_all")):
+            recaps["season_review"] = True
+        else:  # not over yet: keep the page small
+            for k in ("ltype", "finish", "picks", "adds", "ages", "firsts", "ranks", "teams", "pstr"):
+                recaps.pop(k, None)
     if done_weeks:
         print("Recaps: weeks %s" % ", ".join(sorted(recaps["weeks"], key=int)))
 

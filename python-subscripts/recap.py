@@ -19,7 +19,7 @@ import os
 
 import analysis as A
 
-VERSION = 6  # bump to rebuild every saved recap after a change to what's in them
+VERSION = 7  # bump to rebuild every saved recap after a change to what's in them
 
 HOT_MIN = 10.0       # a hot run needs at least this many points a game over the last 3
 MISS_MIN = 8.0       # a "missed call" needs a projection of at least this much...
@@ -183,7 +183,7 @@ def league_week(w, lg, mine, rosters, users, slots, ctx):
     sl_pts = round(sum(pp.get(x, 0.0) for x in rec_sl if x), 2)
 
     # "Told ya": Bench Press said to start him, you didn't, and he outscored a starter he'd have replaced
-    told, used = [], set()
+    told, used, told_b = [], set(), set()
     benched = [by_id[x] for x in rec if x and x not in start_ids]
     for b in sorted(benched, key=lambda e: -e["pts"]):
         elig = [(i, s) for i, s in enumerate(st) if s["p"] and i not in used and s["p"]["id"] not in rec
@@ -195,6 +195,21 @@ def league_week(w, lg, mine, rosters, users, slots, ctx):
         used.add(i)
         told.append({"k": "told", "t": "Bench Press said to start %s (%.1f projected) over %s (%.1f). %s scored %.1f, %s scored %.1f." % (
             b["name"], b["adj"], s["p"]["name"], s["p"]["adj"], b["name"], b["pts"], s["p"]["name"], s["p"]["pts"])})
+        told_b.add(b["id"])
+    # "You were right" (BP-42): Bench Press said to start him, you kept your starter instead, and your starter did better
+    used_r = set()
+    for b in sorted(benched, key=lambda e: -e["adj"]):
+        if b["id"] in told_b:
+            continue
+        elig = [(i, s) for i, s in enumerate(st) if s["p"] and i not in used_r and s["p"]["id"] not in rec
+                and s["p"]["pts"] > b["pts"]
+                and (A.SLOT_ELIG.get(s["slot"]) or set()).intersection(A.player_fpos(players.get(b["id"]), b["pos"]))]
+        if not elig:
+            continue
+        i, s = max(elig, key=lambda t: t[1]["p"]["pts"])
+        used_r.add(i)
+        told.append({"k": "right", "t": "Bench Press said to start %s (%.1f projected) over %s (%.1f), and you kept %s. %s scored %.1f, %s only %.1f." % (
+            b["name"], b["adj"], s["p"]["name"], s["p"]["adj"], s["p"]["name"], s["p"]["name"], s["p"]["pts"], b["name"], b["pts"])})
 
     # ---- notes -----------------------------------------------------------------------------------
     notes = []
