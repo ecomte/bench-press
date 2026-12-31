@@ -120,8 +120,34 @@ def league_users(league_id):
     return get("%s/league/%s/users" % (V1, league_id)) or []
 
 
-def matchups(league_id, week):
+def matchups(league_id, week, done=False):
+    """Every team's matchup for a week (starters, players_points). done=True keeps it for good (a finished week
+    doesn't change), otherwise it's fetched fresh."""
+    if done:
+        return get("%s/league/%s/matchups/%s" % (V1, league_id, week), "mu/%s_%s.json" % (league_id, week)) or []
     return get("%s/league/%s/matchups/%s" % (V1, league_id, week)) or []
+
+
+def winners_bracket(league_id):
+    """Playoff bracket: matches with r (round), m, t1/t2 (roster ids), w/l (winner/loser) and p (the place the match decides)."""
+    return get("%s/league/%s/winners_bracket" % (V1, league_id)) or []
+
+
+def transactions(league_id, week, done=False):
+    """A week's waiver claims, free-agent adds and trades: type, status, adds {player_id: roster_id}. Kept 12 hours, or for
+    good once the week is long over (done=True: nothing new lands in an old week)."""
+    return get("%s/league/%s/transactions/%s" % (V1, league_id, week), "tx/%s_%s.json" % (league_id, week),
+               max_age_hours=None if done else 12) or []
+
+
+def traded_picks(league_id):
+    """Future draft picks that changed hands: season, round, roster_id (the original owner), owner_id (who has it now). Kept 12 hours."""
+    return get("%s/league/%s/traded_picks" % (V1, league_id), "tx/picks_%s.json" % league_id, max_age_hours=12) or []
+
+
+def draft_picks(draft_id):
+    """Every pick of a draft: player_id, picked_by (user id), round, pick_no. Kept a day once fetched."""
+    return get("%s/draft/%s/picks" % (V1, draft_id), "drafts/picks_%s.json" % draft_id, max_age_hours=24) or []
 
 
 def players():
