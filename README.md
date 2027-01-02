@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v3.0.1-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v3.0.2-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -42,6 +42,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 2.4.0 | All-leagues weekly review: one "Week N Review" button (it follows the week you're viewing) opens every league's recap, with week arrows and a toggle per league; a new **Transactions** tab shows trades, your pickups (points while on your roster) and players you dropped (points since). Also the season review, for now only for testers (`season_review_users`, `season_review_all` off): final standings with crowns, next-year 1st-round picks, Season Awards, Efficiency and winning streaks, Trades & Waivers notes (Debord Award, Waiver hawk, Draft King, Let go), Luck, Draft Review, Roster Building, Boom or bust, Tips and Next Season, with foldable sections (BP-42). |
 | 3.0.0 | The season review is on for everyone: it opens once any of your teams' seasons is over (and again when all are), notes leagues still playing, skips playoff weeks without a real game, and has a **Save Current View** button to save it as an image. Trades score total points (bench included) with each team's total in green or red, player ages on the trade date, used picks as the player they became (e.g. 1.03), and unused picks at a flat estimate. Also median-game records in the reviews, a Super Unlucky note, toilet bowl records, playoff record on the Record tile, a bulleted subscriber note and shorter legends (BP-42). |
 | 3.0.1 | Patch: fixes pages for non-subscribers (including live search pages), where the season review pop-up check crashed and stopped Refresh from loading (BP-42). |
+| 3.0.2 | Patch: on phones the review tabs sit in an even grid (season review 3 by 2, weekly review 2 by 2) instead of a row you had to scroll sideways, and the "Eating W's?" section has an email link for issues, bugs and ideas (BP-42). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
