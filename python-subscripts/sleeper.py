@@ -128,6 +128,11 @@ def matchups(league_id, week, done=False):
     return get("%s/league/%s/matchups/%s" % (V1, league_id, week)) or []
 
 
+def losers_bracket(league_id):
+    """Consolation / toilet bowl bracket, same match shape as winners_bracket."""
+    return get("%s/league/%s/losers_bracket" % (V1, league_id)) or []
+
+
 def winners_bracket(league_id):
     """Playoff bracket: matches with r (round), m, t1/t2 (roster ids), w/l (winner/loser) and p (the place the match decides)."""
     return get("%s/league/%s/winners_bracket" % (V1, league_id)) or []

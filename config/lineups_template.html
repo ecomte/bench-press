@@ -211,6 +211,9 @@ dialog.recap::backdrop{background:rgba(5,8,14,.72)}
 .rc .top h3{font:800 32px/1 var(--display);text-transform:uppercase;margin:6px 0 4px}
 .rc .top .vs{font-size:14px;color:var(--muted)}
 .rc .res.W{color:var(--good)} .rc .res.L{color:var(--bad)} .rc .res.T{color:var(--warn)}
+.rc .tbtns{display:flex;gap:8px;align-items:center;flex:none}
+.rc .xport{background:var(--row2);border:0;color:var(--ink);height:34px;border-radius:17px;padding:0 12px;font:600 13px var(--body);cursor:pointer;white-space:nowrap}
+.rc .xport:disabled{opacity:.6;cursor:default}
 .rc .x{background:var(--row2);border:0;color:var(--ink);width:34px;height:34px;border-radius:50%;font:600 18px/34px var(--body);cursor:pointer;flex:none}
 .rc .sect{margin:4px 0 -6px}
 .rc details.adm>summary{list-style:none;cursor:pointer;margin:4px 0 0}
@@ -398,7 +401,8 @@ let DATA = /*__DATA__*/null;
 // Kept apart from DATA, which the Refresh button replaces with a live build that has no recaps.
 const RECAPS = /*__RECAPS__*/null;
 // median-game leagues (BP-42 tweaks): RECAPS.med {lid: {week: "W"/"L"}} from the build. Each regular-season week then
-// counts two games in records (head-to-head + median), like Sleeper (a 9-19 team, not 5-9).
+// counts two games in the reviews' records (head-to-head + median), like Sleeper (a 9-19 team, not 5-9). The page's own
+// records come from Sleeper's roster settings, which already include median games.
 if (RECAPS && RECAPS.med) {
   Object.entries(RECAPS.med).forEach(([lid, m]) => {
     ((RECAPS.trend || {})[lid] || []).forEach(p => { if (m[p.w]) p.mres = m[p.w]; });
@@ -1760,7 +1764,9 @@ function standingsHtml(ids) {
   // the crown and number are your real final placement (playoffs decide it); the regular-season standings spot is on the
   // right, colored by thirds like the place
   rows.sort((a, b) => (realPlace(a.f) || 99) - (realPlace(b.f) || 99) || a.f.reg - b.f.reg);
-  const pg = f => f.pw != null && (f.pw + f.pl) > 0 ? '<div>playoffs ' + f.pw + '-' + f.pl + '</div>' : '';
+  // playoff record, or the toilet bowl (Sleeper's losers bracket) for a team that missed the playoffs (E, 2027-01-01)
+  const pg = f => f.pw != null && (f.pw + f.pl) > 0 ? '<div>playoffs ' + f.pw + '-' + f.pl + '</div>' :
+    (f.tw || f.tl) ? '<div>toilet bowl ' + (f.tw || 0) + '-' + (f.tl || 0) + (f.tw && !f.tl ? ' 🚽🏆' : '') + '</div>' : '';
   let h = '<div class="card stand">' + rows.map(({ L, f }) =>
     '<div class="srow">' + medal(realPlace(f), f) + '<div class="sw"><div class="sl">' + esc(L.short) + '</div><div class="splace ' + (f.place === 1 ? 'gold' : f.place && f.place <= 3 ? '' : thirdOf(f)) + '">' + placeWord(f) + '</div></div>' +
     '<div class="sr"><b>' + f.w + '-' + f.l + (f.t ? '-' + f.t : '') + '</b><div class="' + regThird(f) + '">' + ord(f.reg) + ' of ' + f.n + ' in the standings</div>' + pg(f) + '<div>' + ord(f.pf_rank) + ' in points (' + f1(f.pf) + ')</div></div></div>').join("") + '</div>';
@@ -1768,8 +1774,14 @@ function standingsHtml(ids) {
   const pr = rows.filter(x => x.f.pw != null);
   if (pr.length) {
     const w = pr.reduce((a, x) => a + x.f.pw, 0), l = pr.reduce((a, x) => a + x.f.pl, 0), made = pr.filter(x => x.f.playoffs).length;
-    h += '<div class="tiles two"><div class="tile"><div class="k">Playoff games won</div><div class="v ' + (w ? 'e-good' : '') + '">' + w + '</div><div class="s">' +
-      (w + l ? 'playoff record ' + w + '-' + l : 'no playoff games yet') + '</div></div><div class="tile"><div class="k">Made the playoffs</div>' + (pr.length === 1 ? '<div class="v ' + (made ? 'e-good">✓' : 'e-low">✗') + '</div>' : '<div class="v">' + made + ' of ' + pr.length + '</div>') + '<div class="s">' +
+    // toilet bowl (E): one league that missed the playoffs but played in the losers bracket shows Toilet Bowl Games Won
+    // instead of Playoff Games Won (not in All Leagues)
+    const tb = pr.filter(x => !x.f.playoffs && (x.f.tw || x.f.tl)), tw = tb.reduce((a, x) => a + (x.f.tw || 0), 0), tl = tb.reduce((a, x) => a + (x.f.tl || 0), 0);
+    const tbTile = '<div class="tile"><div class="k">Toilet bowl games won</div><div class="v ' + (tw ? 'e-good' : '') + '">' + tw + '</div><div class="s">toilet bowl record ' + tw + '-' + tl +
+      (pr.length > 1 ? ' · ' + tb.length + ' league' + (tb.length === 1 ? '' : 's') : '') + '</div></div>';
+    const one = pr.length === 1;
+    h += '<div class="tiles two">' + (one && tb.length ? tbTile : '<div class="tile"><div class="k">Playoff games won</div><div class="v ' + (w ? 'e-good' : '') + '">' + w + '</div><div class="s">' +
+      (w + l ? 'playoff record ' + w + '-' + l : 'no playoff games yet') + '</div></div>') + '<div class="tile"><div class="k">Made the playoffs</div>' + (pr.length === 1 ? '<div class="v ' + (made ? 'e-good">✓' : 'e-low">✗') + '</div>' : '<div class="v">' + made + ' of ' + pr.length + '</div>') + '<div class="s">' +
       (pr.length === 1 ? (made ? 'in the bracket' : 'missed the bracket') : 'leagues') + ' · ' + pr.filter(x => x.f.place === 1).length + ' title' + (pr.filter(x => x.f.place === 1).length === 1 ? '' : 's') + '</div></div></div>';
   }
   return h;
@@ -1911,7 +1923,8 @@ function drawSeason() {
     '<div class="eyebrow">' + esc(DATA.season) + ' Season · through week ' + last + (many ? '<span class="allpill">All Leagues</span>' : ' · ' + esc(L.short)) + '</div>' +
     '<h3>Went <span class="res ' + rc + '">' + recW(res) + '</span></h3>' +
     '<div class="vs">' + (many ? xs.length + ' matchups in ' + new Set(xs.map(x => x.L.id)).size + ' leagues' : esc(L.team_name || L.name)) + ' · ' + f1(pts) + ' points</div></div>' +
-    '<button class="x" type="button" aria-label="Close review">×</button></div>' + snav(id) + stillPlaying(many ? DATA.leagues.map(l => l.id) : [id]);
+    '<div class="tbtns">' + (RECAPS.export !== false ? '<button class="xport" type="button" data-export aria-label="Save the current view as an image">Save Current View</button>' : '') +
+    '<button class="x" type="button" aria-label="Close review">×</button></div></div>' + snav(id) + stillPlaying(many ? DATA.leagues.map(l => l.id) : [id]);
   const tabs = many ? [["summary", "Summary"], ["leagues", "Leagues"], ["trades", "Transactions"], ["trends", "Trends"], ["tips", "Tips"], ["next", "Next Season"]]
     : [["summary", "Summary"], ["weeks", "Weeks"], ["trades", "Transactions"], ["trends", "Trends"], ["tips", "Tips"], ["next", "Next Season"]];
   let tb = seasonTab === "leagues" && !many ? "weeks" : seasonTab === "weeks" && many ? "leagues" : seasonTab;  // middle tab maps across
@@ -2033,6 +2046,8 @@ function drawSeason() {
     el.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openPlayer(el.dataset.apid, el.dataset.alid); } };
   });
   d.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { seasonTab = b.dataset.st; store.set("seasonTab", seasonTab); drawRecap(); });
+  const xb = d.querySelector("[data-export]");
+  if (xb) xb.onclick = () => exportSeason(xb, id);
   wireCollapsible(d);
   d.querySelectorAll("[data-sl]").forEach(b => {
     const go = () => { recapAt.id = b.dataset.sl; drawRecap(); d.scrollTop = 0; };
@@ -2046,6 +2061,58 @@ function drawSeason() {
     tr.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } };
   });
   if (tb === "trends" && trend.length) wireChart(trend);
+}
+// ---- Save the season review as an image (config season_review_export, RECAPS.export; E 2027-01-01) ----------
+// html-to-image (MIT) loads from jsDelivr only when the button is tapped, pinned with a subresource hash. It draws the
+// review as it is on screen (tab, league, folded sections) at full length. Phones get the share sheet, computers a PNG.
+const H2I_SRC = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js";
+const H2I_SRI = "sha384-Tha/42qsYmpYmQ07pX+nJzkKumO0BzKJxK/uzVc7xyBQxVCUgQBhQIG8L7vXK+9C";
+let h2iLoad = null;
+function loadH2I() {
+  if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
+  return h2iLoad = h2iLoad || new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = H2I_SRC; s.integrity = H2I_SRI; s.crossOrigin = "anonymous";
+    s.onload = () => ok(window.htmlToImage);
+    s.onerror = () => { h2iLoad = null; no(new Error("load")); };
+    document.head.appendChild(s);
+  });
+}
+async function exportSeason(btn, id) {
+  const node = $("#recap .rc");
+  if (!node) return;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const lib = await loadH2I();
+    const w = node.scrollWidth, h = node.scrollHeight;
+    const ratio = Math.max(1, Math.min(2, Math.sqrt(16e6 / (w * h))));  // iPhones cap a canvas near 16M pixels
+    const opt = {
+      pixelRatio: ratio, width: w, height: h, backgroundColor: getComputedStyle($("#recap")).backgroundColor,
+      filter: n => !(n.classList && (n.classList.contains("xport") || n.classList.contains("x"))),
+      // a picture that won't copy (another site's image server can refuse) is left blank instead of failing the export
+      imagePlaceholder: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+    };
+    let blob;
+    try { blob = await lib.toBlob(node, opt); } catch (e) { blob = await lib.toBlob(node, Object.assign({}, opt, { skipFonts: true })); }
+    if (!blob) throw new Error("empty");
+    const L = DATA.leagues.find(l => l.id === id);
+    const name = "bench-press-" + DATA.season + "-season-" + (id === ALL ? "all-leagues" : String((L && L.short) || "league").toLowerCase().replace(/[^a-z0-9]+/g, "-")) + ".png";
+    const file = new File([blob], name, { type: "image/png" });
+    if (/iPhone|iPad|Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Bench Press Season Review" }); } catch (e) { /* share sheet closed */ }
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    btn.textContent = label;
+  } catch (e) {
+    btn.textContent = "Couldn't save";
+    setTimeout(() => { btn.textContent = label; }, 2500);
+  }
+  btn.disabled = false;
 }
 // "Your season review is in!": once per season per device, with the choice to open it or carry on to the page
 function seasonAskKey() { return "seasonAsk." + String(DATA.username || DATA.owner || "").toLowerCase(); }

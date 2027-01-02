@@ -11,6 +11,7 @@
   "kyle_pitts_alert": true,
   "season_review_users": ["EComte"],
   "season_review_all": true,
+  "season_review_export": true,
   "super_bowl": "2027-02-14",
   "season_prompt_days": 7,
   "trade_pick_points": [8, 4, 2, 1],

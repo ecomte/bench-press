@@ -87,8 +87,8 @@ def write_csv(path, rows, cols=None):
 
 def median_records(lid, lg, sched, current_week):
     """Leagues with Sleeper's median game (settings.league_average_match): every regular-season week also counts a win
-    for a team scoring in the top half of the league and a loss otherwise. Sleeper's roster wins/losses leave those out,
-    so this adds them up from the finished weeks' matchups: ({roster_id: [wins, losses]}, {roster_id: {week: "W"/"L"}})
+    for a team scoring in the top half of the league and a loss otherwise. Sleeper's roster wins/losses already include
+    them, but the weekly recaps are head-to-head only, so the reviews need each week's median result: ({roster_id: [wins, losses]}, {roster_id: {week: "W"/"L"}})
     (both empty for other leagues)."""
     sett = lg.get("settings") or {}
     if not num(sett.get("league_average_match")):
@@ -113,9 +113,9 @@ def median_records(lid, lg, sched, current_week):
     return out, by_wk
 
 
-def rec_str(st, med=None):
-    """'W-L[-T]' from Sleeper roster settings, plus median-game wins and losses when the league has them."""
-    w, l = num(st.get("wins")) + (med or [0, 0])[0], num(st.get("losses")) + (med or [0, 0])[1]
+def rec_str(st):
+    """'W-L[-T]' from Sleeper roster settings (median games already included)."""
+    w, l = num(st.get("wins")), num(st.get("losses"))
     return "%d-%d%s" % (w, l, ("-%d" % st["ties"]) if st.get("ties") else "")
 
 
@@ -269,7 +269,6 @@ def main():
 
     owned = {}  # pid -> [league short names]
     out_leagues = []
-    med_tot_by_lid = {}  # every team's median-game [wins, losses], per league (standings)
     med_by_lid = {}  # your median-game result per regular-season week, per league (reviews add them to records)
 
     # ---- week recaps: every finished week gets one, built once and kept in data/recaps/<user>/ ----
@@ -321,10 +320,9 @@ def main():
         if not mine:
             print("  ! couldn't find my roster in %s" % lg["name"])
             continue
-        med, med_w = median_records(lid, lg, sched, current_week)  # median-game wins/losses, {} if the league has none
+        med_w = median_records(lid, lg, sched, current_week)[1]  # weekly median results for the reviews, {} if none
         if med_w.get(mine.get("roster_id")):
             med_by_lid[lid] = med_w[mine.get("roster_id")]
-            med_tot_by_lid[lid] = med
         roster_ids = {r["roster_id"]: r for r in rosters}
 
         mu = S.matchups(lid, week)
@@ -698,14 +696,14 @@ def main():
                     "proj": round(o_proj, 1),
                     "live": round(o_live, 1), "started": o_started,
                     "subs_in": o_subs_in,
-                    "record": rec_str({"wins": ost.get("wins", 0), "losses": ost.get("losses", 0)}, med.get(oro.get("roster_id"))),
+                    "record": rec_str({"wins": ost.get("wins", 0), "losses": ost.get("losses", 0)}),
                 }
         st = mine.get("settings") or {}
         me_u = users.get(user_id, {})
         out_leagues.append({
             "id": lid, "name": lg["name"], "short": short, "format": A.league_format(lg),
             "team_name": (me_u.get("metadata") or {}).get("team_name") or me_u.get("display_name") or "",
-            "record": rec_str(st, med.get(mine.get("roster_id"))),
+            "record": rec_str(st),
             "pf": round(num(st.get("fpts")) + num(st.get("fpts_decimal")) / 100, 1),
             # a past week can't be changed any more, so only its notes are kept
             "lineup": lineup, "bench": bench, "stash": stash, "opponent": opp_info,
@@ -775,12 +773,13 @@ def main():
                     continue
                 sett = lambda r: r.get("settings") or {}
                 pf = lambda r: num(sett(r).get("fpts")) + num(sett(r).get("fpts_decimal")) / 100.0
-                mt = med_tot_by_lid.get(lid, {})  # median-game wins/losses (Sleeper's roster records leave them out)
-                mw = lambda r: (mt.get(r.get("roster_id")) or [0, 0])[0]
-                ml = lambda r: (mt.get(r.get("roster_id")) or [0, 0])[1]
-                stand = sorted(ros, key=lambda r: (num(sett(r).get("wins")) + mw(r), -(num(sett(r).get("losses")) + ml(r)), pf(r)), reverse=True)
+                stand = sorted(ros, key=lambda r: (num(sett(r).get("wins")), -num(sett(r).get("losses")), pf(r)), reverse=True)
                 rid = mr.get("roster_id")
                 br = S.winners_bracket(lid)
+                try:  # toilet bowl (Sleeper's losers bracket): your finished games there, for teams that missed the playoffs
+                    lb = [m for m in S.losers_bracket(lid) if rid in (m.get("t1"), m.get("t2")) and m.get("w")]
+                except Exception:
+                    lb = []
                 place = None
                 for m in br:
                     if m.get("p") and m.get("w") and rid in (m.get("w"), m.get("l")):
@@ -810,7 +809,24 @@ def main():
                 alive = any((rid in (m.get("t1"), m.get("t2")) and not m.get("w")) or waits(m) for m in br)
                 league_done = any(m.get("p") == 1 and m.get("w") for m in br) or lg.get("status") == "complete"
                 team_done = league_done or (bool(ps0) and current_week >= ps0 and bool(br) and not alive)
-                fin[lid] = {"pweeks": pw_, "done": team_done, "league_done": league_done,"place": place, "final": any(m.get("p") == 1 and m.get("w") for m in br),
+                # A toilet bowl can advance the LOSER, so Sleeper's bracket "w" isn't always who outscored whom: score each
+                # game from the matchups of its round's weeks instead
+                tw = tl = 0
+                for m in lb:
+                    opp = m["t2"] if m.get("t1") == rid else m.get("t1")
+                    me_p = op_p = 0.0
+                    for w in r_weeks(int(num(m.get("r")))):
+                        try:
+                            pts = {x.get("roster_id"): num(x.get("points")) for x in S.matchups(lid, w, done=w < current_week - 1) or []}
+                        except Exception:
+                            pts = {}
+                        me_p += pts.get(rid, 0)
+                        op_p += pts.get(opp, 0)
+                    if me_p or op_p:
+                        tw += me_p > op_p
+                        tl += me_p < op_p
+                fin[lid] = {"tw": tw, "tl": tl,
+                            "pweeks": pw_, "done": team_done, "league_done": league_done,"place": place, "final": any(m.get("p") == 1 and m.get("w") for m in br),
                             "playoffs": any(rid in (m.get("t1"), m.get("t2")) for m in br),
                             # playoff games won and lost (winners bracket, incl. placement games)
                             "pw": sum(1 for m in br if m.get("w") == rid and rid in (m.get("t1"), m.get("t2"))),
@@ -818,7 +834,7 @@ def main():
                             "reg": stand.index(mr) + 1, "pf_rank": sorted(ros, key=pf, reverse=True).index(mr) + 1, "n": len(ros),
                             # knocked out of the title run: lost a winners-bracket game that wasn't a placement game
                             "title_out": any(m.get("l") == rid and not m.get("p") for m in br) or (team_done and not any(rid in (m.get("t1"), m.get("t2")) for m in br)),
-                            "w": num(ms.get("wins")) + mw(mr), "l": num(ms.get("losses")) + ml(mr), "t": num(ms.get("ties")), "pf": round(pf(mr), 2)}
+                            "w": num(ms.get("wins")), "l": num(ms.get("losses")), "t": num(ms.get("ties")), "pf": round(pf(mr), 2)}
                 # waiver claims and free-agent adds that landed on your roster, by the week of the add (first add wins),
                 # plus every team's trades, claims, adds and FAAB spent (Trades & Waivers), and your trades in full
                 got, trades = {}, []
@@ -1067,6 +1083,7 @@ def main():
         recaps["season_over"] = done
         # the review opens once ANY of your teams is done (E, 2027-01-01); it says it updates as the rest finish
         some_done = any((fin.get(lid) or {}).get("done") for lid in recaps["ltype"])
+        recaps["export"] = bool(cfg.get("season_review_export", True))  # "Save Current View" button on the season review
         # trade pick values for the trades legend (same config the build scores with)
         recaps["tp"] = {"pts": [num(v) for v in cfg.get("trade_pick_points", [8, 4, 2, 1])], "wks": num(cfg.get("trade_pick_weeks", 16)),
                         "fut": [num(x) for x in cfg.get("trade_future_pick_factors", [0.75, 0.5])]}
