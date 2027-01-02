@@ -2118,6 +2118,7 @@ async function exportSeason(btn, id) {
 function seasonAskKey() { return "seasonAsk." + String(DATA.username || DATA.owner || "").toLowerCase(); }
 function seasonPrompt() {
   // asked once when the first league is done, and once more when they all are ("Your full season review is in!")
+  if (!seasonOn()) return false;  // non-subscribers (no RECAPS) and pages without the season review never get it
   const full = !!RECAPS.season_over, want = String(DATA.season) + (full ? "-full" : ""), got = store.get(seasonAskKey(), "");
   if (!seasonOn() || got === want || got === String(DATA.season) + "-full") return false;
   // it comes back on every visit until closed, through the week after the Super Bowl (RECAPS.sr_end, from config)
