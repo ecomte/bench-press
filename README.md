@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v2.4.0-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v3.0.0-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -40,6 +40,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 2.3.4 | Patch: more Kyle Pitts (now correctly Kyle Pitts Sr.). The alert stays after his game and on past weeks ("We see you played Kyle Pitts Sr.... Good luck with that."), the week recap gets a "Kyle Pitts, Really?!" note when a bench TE outscored him, his player pop-up always has a "He's Kyle Pitts Sr." note, and the recap's bench lines are labeled "Bench:" (BP-47). |
 | 2.3.5 | Patch: "We see you played Kyle Pitts Sr. Good luck with that." once his game starts, a "You lucked out" recap note when nobody on your bench who could have played his slot outscored him (the Really?! note now checks whoever could fill his TE, FLEX or Superflex slot), and a `kyle_pitts_alert` setting that turns the whole joke on or off (BP-49). |
 | 2.4.0 | All-leagues weekly review: one "Week N Review" button (it follows the week you're viewing) opens every league's recap, with week arrows and a toggle per league; a new **Transactions** tab shows trades, your pickups (points while on your roster) and players you dropped (points since). Also the season review, for now only for testers (`season_review_users`, `season_review_all` off): final standings with crowns, next-year 1st-round picks, Season Awards, Efficiency and winning streaks, Trades & Waivers notes (Debord Award, Waiver hawk, Draft King, Let go), Luck, Draft Review, Roster Building, Boom or bust, Tips and Next Season, with foldable sections (BP-42). |
+| 3.0.0 | The season review is on for everyone: it opens once any of your teams' seasons is over (and again when all are), notes leagues still playing, skips playoff weeks without a real game, and has a **Save Current View** button to save it as an image. Trades score total points (bench included) with each team's total in green or red, player ages on the trade date, used picks as the player they became (e.g. 1.03), and unused picks at a flat estimate. Also median-game records in the reviews, a Super Unlucky note, toilet bowl records, playoff record on the Record tile, a bulleted subscriber note and shorter legends (BP-42). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
