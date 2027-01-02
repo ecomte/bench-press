@@ -85,6 +85,40 @@ def write_csv(path, rows, cols=None):
             w.writerow(r)
 
 
+def median_records(lid, lg, sched, current_week):
+    """Leagues with Sleeper's median game (settings.league_average_match): every regular-season week also counts a win
+    for a team scoring in the top half of the league and a loss otherwise. Sleeper's roster wins/losses already include
+    them, but the weekly recaps are head-to-head only, so the reviews need each week's median result: ({roster_id: [wins, losses]}, {roster_id: {week: "W"/"L"}})
+    (both empty for other leagues)."""
+    sett = lg.get("settings") or {}
+    if not num(sett.get("league_average_match")):
+        return {}, {}
+    ps = int(num(sett.get("playoff_week_start"))) or 99
+    out, by_wk = {}, {}
+    for w in range(1, ps):
+        if not sched.week_complete(w):
+            break
+        try:
+            pts = {m.get("roster_id"): num(m.get("points")) for m in S.matchups(lid, w, done=w < current_week - 1) or []}
+        except Exception:
+            break
+        if not pts or not any(pts.values()):
+            continue
+        n = len(pts)
+        for r, v in pts.items():
+            above = sum(1 for x in pts.values() if x > v)
+            win = above < n / 2.0
+            out.setdefault(r, [0, 0])[0 if win else 1] += 1
+            by_wk.setdefault(r, {})[w] = "W" if win else "L"
+    return out, by_wk
+
+
+def rec_str(st):
+    """'W-L[-T]' from Sleeper roster settings (median games already included)."""
+    w, l = num(st.get("wins")), num(st.get("losses"))
+    return "%d-%d%s" % (w, l, ("-%d" % st["ties"]) if st.get("ties") else "")
+
+
 def main():
     ap = argparse.ArgumentParser(prog="benchpress.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-w", "--week", type=int, metavar="N",
@@ -235,6 +269,7 @@ def main():
 
     owned = {}  # pid -> [league short names]
     out_leagues = []
+    med_by_lid = {}  # your median-game result per regular-season week, per league (reviews add them to records)
 
     # ---- week recaps: every finished week gets one, built once and kept in data/recaps/<user>/ ----
     # Only the latest finished week is rebuilt each run (stat corrections). A run for another week
@@ -285,6 +320,9 @@ def main():
         if not mine:
             print("  ! couldn't find my roster in %s" % lg["name"])
             continue
+        med_w = median_records(lid, lg, sched, current_week)[1]  # weekly median results for the reviews, {} if none
+        if med_w.get(mine.get("roster_id")):
+            med_by_lid[lid] = med_w[mine.get("roster_id")]
         roster_ids = {r["roster_id"]: r for r in rosters}
 
         mu = S.matchups(lid, week)
@@ -658,14 +696,14 @@ def main():
                     "proj": round(o_proj, 1),
                     "live": round(o_live, 1), "started": o_started,
                     "subs_in": o_subs_in,
-                    "record": "%d-%d" % (ost.get("wins", 0), ost.get("losses", 0)),
+                    "record": rec_str({"wins": ost.get("wins", 0), "losses": ost.get("losses", 0)}),
                 }
         st = mine.get("settings") or {}
         me_u = users.get(user_id, {})
         out_leagues.append({
             "id": lid, "name": lg["name"], "short": short, "format": A.league_format(lg),
             "team_name": (me_u.get("metadata") or {}).get("team_name") or me_u.get("display_name") or "",
-            "record": "%d-%d%s" % (st.get("wins", 0), st.get("losses", 0), ("-%d" % st["ties"]) if st.get("ties") else ""),
+            "record": rec_str(st),
             "pf": round(num(st.get("fpts")) + num(st.get("fpts_decimal")) / 100, 1),
             # a past week can't be changed any more, so only its notes are kept
             "lineup": lineup, "bench": bench, "stash": stash, "opponent": opp_info,
@@ -697,6 +735,8 @@ def main():
     # but only once all of their leagues are done. The data below is built for both, and for every page with recaps,
     # since the weekly review's Trades tab uses the trades and waiver counts (txs) all season.
     early = tag in {str(u).lower() for u in cfg.get("season_review_users", [])}
+    if recaps.get("weeks") and med_by_lid:
+        recaps["med"] = med_by_lid
     if recaps.get("weeks"):
         # next season preview: league type (Sleeper settings.type: 0 redraft, 1 keeper, 2 dynasty) and rostered players' ages
         types = {lg["league_id"]: (lg.get("settings") or {}).get("type") for lg in leagues}
@@ -736,17 +776,64 @@ def main():
                 stand = sorted(ros, key=lambda r: (num(sett(r).get("wins")), -num(sett(r).get("losses")), pf(r)), reverse=True)
                 rid = mr.get("roster_id")
                 br = S.winners_bracket(lid)
+                try:  # toilet bowl (Sleeper's losers bracket): your finished games there, for teams that missed the playoffs
+                    lb = [m for m in S.losers_bracket(lid) if rid in (m.get("t1"), m.get("t2")) and m.get("w")]
+                except Exception:
+                    lb = []
                 place = None
                 for m in br:
                     if m.get("p") and m.get("w") and rid in (m.get("w"), m.get("l")):
                         place = m["p"] if m["w"] == rid else m["p"] + 1
                 ms = sett(mr)
-                fin[lid] = {"place": place, "final": any(m.get("p") == 1 and m.get("w") for m in br),
+                # playoff weeks where this team had a real (winners-bracket) game; other playoff weeks (eliminated, missed
+                # the playoffs, a bye) don't count in the season review (E, 2027-01-01). Sleeper playoff_round_type:
+                # 0 = one week a round, 1 = two-week championship, 2 = two weeks a round.
+                ps0 = int(num((lg.get("settings") or {}).get("playoff_week_start")))
+                rtype = int(num((lg.get("settings") or {}).get("playoff_round_type")))
+                last_r = max([int(num(m.get("r"))) for m in br] or [0])
+                def r_weeks(r):
+                    if rtype == 2:
+                        return [ps0 + 2 * (r - 1), ps0 + 2 * (r - 1) + 1]
+                    return [ps0 + r - 1, ps0 + r] if rtype == 1 and r == last_r else [ps0 + r - 1]
+                pw_ = sorted({w for m in br if rid in (m.get("t1"), m.get("t2")) for w in r_weeks(int(num(m.get("r"))))}) if ps0 else []
+                # is this team's season over? league decided, missed the playoffs, or no bracket game left for it
+                by_id = {m.get("m"): m for m in br}
+                def waits(m):  # an unfilled slot of match m that this team's result feeds
+                    for k in ("t1", "t2"):
+                        src = m.get(k + "_from") or {}
+                        if m.get(k) is None and src:
+                            s_ = by_id.get(src.get("w") or src.get("l"))
+                            if s_ and rid in (s_.get("t1"), s_.get("t2")) and (s_.get("w") is None or s_.get("w" if "w" in src else "l") == rid):
+                                return True
+                    return False
+                alive = any((rid in (m.get("t1"), m.get("t2")) and not m.get("w")) or waits(m) for m in br)
+                league_done = any(m.get("p") == 1 and m.get("w") for m in br) or lg.get("status") == "complete"
+                team_done = league_done or (bool(ps0) and current_week >= ps0 and bool(br) and not alive)
+                # A toilet bowl can advance the LOSER, so Sleeper's bracket "w" isn't always who outscored whom: score each
+                # game from the matchups of its round's weeks instead
+                tw = tl = 0
+                for m in lb:
+                    opp = m["t2"] if m.get("t1") == rid else m.get("t1")
+                    me_p = op_p = 0.0
+                    for w in r_weeks(int(num(m.get("r")))):
+                        try:
+                            pts = {x.get("roster_id"): num(x.get("points")) for x in S.matchups(lid, w, done=w < current_week - 1) or []}
+                        except Exception:
+                            pts = {}
+                        me_p += pts.get(rid, 0)
+                        op_p += pts.get(opp, 0)
+                    if me_p or op_p:
+                        tw += me_p > op_p
+                        tl += me_p < op_p
+                fin[lid] = {"tw": tw, "tl": tl,
+                            "pweeks": pw_, "done": team_done, "league_done": league_done,"place": place, "final": any(m.get("p") == 1 and m.get("w") for m in br),
                             "playoffs": any(rid in (m.get("t1"), m.get("t2")) for m in br),
                             # playoff games won and lost (winners bracket, incl. placement games)
                             "pw": sum(1 for m in br if m.get("w") == rid and rid in (m.get("t1"), m.get("t2"))),
                             "pl": sum(1 for m in br if m.get("l") == rid and rid in (m.get("t1"), m.get("t2"))),
                             "reg": stand.index(mr) + 1, "pf_rank": sorted(ros, key=pf, reverse=True).index(mr) + 1, "n": len(ros),
+                            # knocked out of the title run: lost a winners-bracket game that wasn't a placement game
+                            "title_out": any(m.get("l") == rid and not m.get("p") for m in br) or (team_done and not any(rid in (m.get("t1"), m.get("t2")) for m in br)),
                             "w": num(ms.get("wins")), "l": num(ms.get("losses")), "t": num(ms.get("ties")), "pf": round(pf(mr), 2)}
                 # waiver claims and free-agent adds that landed on your roster, by the week of the add (first add wins),
                 # plus every team's trades, claims, adds and FAAB spent (Trades & Waivers), and your trades in full
@@ -796,9 +883,9 @@ def main():
                                 wk_me.setdefault(w, {"tr": 0, "wv": 0, "fa": 0, "faab": 0})["tr"] += 1
                             dp = t.get("draft_picks") or []
                             # every trade in the league (friends like to trade): what each team got, from whom
-                            trades.append({"w": w, "me": rid in rids, "sides": [{
+                            trades.append({"w": w, "ts": t.get("created"), "me": rid in rids, "sides": [{
                                 "r": r, "got": [[str(p), name_of(p), pos_of(p), td.get(p)] for p, r2 in ta.items() if r2 == r],
-                                "picks": [[d.get("season"), d.get("round"), d.get("previous_owner_id")] for d in dp if d.get("owner_id") == r],
+                                "picks": [[d.get("season"), d.get("round"), d.get("previous_owner_id"), d.get("roster_id")] for d in dp if d.get("owner_id") == r],
                                 "faab": sum(num(b.get("amount")) * (1 if b.get("receiver") == r else -1)
                                             for b in (t.get("waiver_budget") or []) if r in (b.get("sender"), b.get("receiver")))} for r in rids]})
                 adds[lid] = got
@@ -816,10 +903,96 @@ def main():
                         a_.append(round(sum(start_pts.get((w, rid), {}).get(a_[0], 0) for w in wks if w >= w0 and (not dw or w < dw)), 2))
                         a_.append(dw)
                         a_.append(round(sum(roster_pts.get((w, rid), {}).get(a_[0], 0) for w in wks if w >= w0 and (not dw or w < dw)), 2))
+                # trade scoring (BP-42 tweaks): draft picks earn points per week since the trade (1st 11, 2nd 6, 3rd 3,
+                # 4th 2, config trade_pick_points). In dynasty leagues a player who was hurt when traded earns his average
+                # from before the trade (config trade_injured_default, 6, with none) each week his NFL team plays until he
+                # plays again. Sleeper only gives today's injury status, so "hurt when traded" = he missed his team's last
+                # game before the trade week (no stat line that week while his team played).
+                pick_val = [num(v) for v in cfg.get("trade_pick_points", [8, 4, 2, 1])]
+                # a pick in the next draft after the trade gets full points; later drafts (2+ drafts away) get
+                # trade_future_pick_factors: 75% for the draft after that, 50% for any later one. The next draft is this
+                # season's if the trade came before it, else next season's.
+                fut_f = [num(x) for x in cfg.get("trade_future_pick_factors", [0.75, 0.5])]
+                pick_wks = num(cfg.get("trade_pick_weeks", 16))
+                lg_season = int(num(lg.get("season") or season))
+                try:
+                    dr = S.draft(lg["draft_id"]) if lg.get("draft_id") else {}
+                except Exception:
+                    dr = {}
+                dr_done = dr.get("status") == "complete"
+                dr_at = num(dr.get("last_picked") or dr.get("start_time")) if dr_done else 0
+                # used picks: who each pick of this season's draft became. A traded pick is (season, round, original
+                # owner); the draft maps slots to original owners, and its picks list round + draft_slot + player.
+                used = {}
+                if dr_done:
+                    s2r = {int(num(v)): int(num(k)) for k, v in (dr.get("slot_to_roster_id") or {}).items()}
+                    try:
+                        dps = S.draft_picks(lg["draft_id"])
+                        per = int(num((dr.get("settings") or {}).get("teams"))) or len(s2r) or 1
+                        for x in dps:
+                            if x.get("player_id"):
+                                # exact pick as round.pick, e.g. 1.03 (pick within the round from the overall pick_no)
+                                rp = "%d.%02d" % (int(num(x.get("round"))), (int(num(x.get("pick_no"))) - 1) % per + 1)
+                                used[(int(num(x.get("round"))), int(num(x.get("draft_slot"))))] = (str(x["player_id"]), x.get("roster_id"), rp)
+                    except Exception:
+                        used = {}
+                def next_draft(ts):
+                    return lg_season if (not dr_done or (dr_at and num(ts) and num(ts) < dr_at)) else lg_season + 1
+                inj_def = num(cfg.get("trade_injured_default", 6))
+                team_wks = {}
+                for log_ in logs.values():
+                    for e in log_:
+                        team_wks.setdefault(e.get("team"), set()).add(e["week"])
+                pid_wk_pts = {}  # (week, pid) -> league-scored points, whoever rostered him
+                for (w, r), pts in roster_pts.items():
+                    for p, v in pts.items():
+                        pid_wk_pts[(w, p)] = v
+                def hurt_credit(pid, tw):
+                    log_ = logs.get(pid, [])
+                    played = {e["week"] for e in log_}
+                    tm = (players.get(pid) or {}).get("team") or (log_[-1].get("team") if log_ else None)
+                    tplay = team_wks.get(tm, set())
+                    prior = [w for w in sorted(tplay) if w < tw]
+                    if not prior or prior[-1] in played:
+                        return 0, 0
+                    back = min([w for w in played if w >= tw] or [0])
+                    out = [w for w in wks if w >= tw and (not back or w < back) and w in tplay]
+                    pre = [pid_wk_pts[(w, pid)] for w in sorted(played) if w < tw and (w, pid) in pid_wk_pts]
+                    avg = sum(pre) / len(pre) if pre else inj_def
+                    return round(avg * len(out), 2), len(out)
+                def age_at(pid, ts):  # the player's age on the trade date, 1 decimal (Sleeper birth_date; else his current age)
+                    pl = players.get(pid) or {}
+                    try:
+                        b = dt.date.fromisoformat(str(pl.get("birth_date"))[:10])
+                        d = dt.datetime.utcfromtimestamp(num(ts) / 1000.0).date() if num(ts) else dt.date.today()
+                        return int((d - b).days / 365.25 * 10) / 10.0  # one decimal, rounded down (27.9 stays 27.9)
+                    except (ValueError, TypeError, OverflowError, OSError):
+                        return pl.get("age") or 0
                 for tr in trades:
+                    nw = sum(1 for w in wks if w >= tr["w"])
                     for sd in tr["sides"]:
                         for g in sd["got"]:
-                            g.append(round(sum(start_pts.get((w, sd["r"]), {}).get(g[0], 0) for w in wks if w >= tr["w"]), 2))
+                            # total points since the trade for the team that got him (bench included, E 2027-01-01)
+                            g.append(round(sum(roster_pts.get((w, sd["r"]), {}).get(g[0], 0) for w in wks if w >= tr["w"]), 2))
+                            cr, n_ = hurt_credit(g[0], tr["w"]) if types.get(lid) == 2 and not str(g[0]).isalpha() else (0, 0)
+                            g[4] = round(g[4] + cr, 2)
+                            g.extend([cr, n_, 0 if str(g[0]).isalpha() else age_at(g[0], tr.get("ts"))])
+                        for pk in sd["picks"]:
+                            orig = pk.pop(3)
+                            rd = int(num(pk[1]))
+                            far = max(0, int(num(pk[0])) - next_draft(tr.get("ts")))  # drafts past the next one
+                            # a pick this team used in a finished draft scores the drafted player's real points (bench too) for
+                            # them since the trade; if they flipped it before the draft, it keeps the estimate
+                            u = None
+                            if dr_done and str(pk[0]) == str(lg_season) and num(tr.get("ts")) < dr_at:
+                                u = used.get((rd, s2r.get(orig)))
+                            if u and u[1] == sd["r"]:
+                                pk.append(round(sum(roster_pts.get((w, sd["r"]), {}).get(u[0], 0) for w in wks if w >= tr["w"]), 2))
+                                pk.extend([0, [u[0], name_of(u[0]), pos_of(u[0]), age_at(u[0], tr.get("ts")), u[2]]])
+                            else:
+                                # flat: the weekly rate x trade_pick_weeks (16, about a fantasy season), whenever the trade was
+                                pk.append(round(pick_wks * (pick_val[rd - 1] if 1 <= rd <= len(pick_val) else 0) * ([1] + fut_f)[min(far, len(fut_f))], 2))
+                                pk.extend([far, 0])
                 lu = {u["user_id"]: u for u in S.league_users(lid)}
                 tname = {r["roster_id"]: (((lu.get(r.get("owner_id")) or {}).get("metadata") or {}).get("team_name")
                                           or (lu.get(r.get("owner_id")) or {}).get("display_name") or "Team %s" % r["roster_id"]) for r in ros}
@@ -908,7 +1081,19 @@ def main():
         status = {lg["league_id"]: lg.get("status") for lg in leagues}
         done = bool(recaps["ltype"]) and all((fin.get(lid) or {}).get("final") or status.get(lid) == "complete" for lid in recaps["ltype"])
         recaps["season_over"] = done
-        if (early or done) and (early or cfg.get("season_review_all")):
+        # the review opens once ANY of your teams is done (E, 2027-01-01); it says it updates as the rest finish
+        some_done = any((fin.get(lid) or {}).get("done") for lid in recaps["ltype"])
+        recaps["export"] = bool(cfg.get("season_review_export", True))  # "Save Current View" button on the season review
+        # trade pick values for the trades legend (same config the build scores with)
+        recaps["tp"] = {"pts": [num(v) for v in cfg.get("trade_pick_points", [8, 4, 2, 1])], "wks": num(cfg.get("trade_pick_weeks", 16)),
+                        "fut": [num(x) for x in cfg.get("trade_future_pick_factors", [0.75, 0.5])]}
+        # the "season review is in" pop-up stops a week after the Super Bowl (config super_bowl, season_prompt_days)
+        try:
+            sb_ = dt.date.fromisoformat(str(cfg.get("super_bowl", "")))
+            recaps["sr_end"] = (sb_ + dt.timedelta(days=int(cfg.get("season_prompt_days", 7)))).isoformat()
+        except ValueError:
+            pass
+        if early or ((done or some_done) and cfg.get("season_review_all")):
             recaps["season_review"] = True
         else:  # not over yet: keep the page small
             for k in ("ltype", "finish", "picks", "adds", "ages", "firsts", "ranks", "teams", "pstr"):

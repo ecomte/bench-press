@@ -128,6 +128,11 @@ def matchups(league_id, week, done=False):
     return get("%s/league/%s/matchups/%s" % (V1, league_id, week)) or []
 
 
+def losers_bracket(league_id):
+    """Consolation / toilet bowl bracket, same match shape as winners_bracket."""
+    return get("%s/league/%s/losers_bracket" % (V1, league_id)) or []
+
+
 def winners_bracket(league_id):
     """Playoff bracket: matches with r (round), m, t1/t2 (roster ids), w/l (winner/loser) and p (the place the match decides)."""
     return get("%s/league/%s/winners_bracket" % (V1, league_id)) or []
@@ -143,6 +148,11 @@ def transactions(league_id, week, done=False):
 def traded_picks(league_id):
     """Future draft picks that changed hands: season, round, roster_id (the original owner), owner_id (who has it now). Kept 12 hours."""
     return get("%s/league/%s/traded_picks" % (V1, league_id), "tx/picks_%s.json" % league_id, max_age_hours=12) or []
+
+
+def draft(draft_id):
+    """A draft: season, status, start_time and last_picked (ms). Kept a day."""
+    return get("%s/draft/%s" % (V1, draft_id), "drafts/draft_%s.json" % draft_id, max_age_hours=24) or {}
 
 
 def draft_picks(draft_id):
