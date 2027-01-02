@@ -215,6 +215,37 @@
     }
   }
   Schedule.prototype.weeks = function () { return Object.keys(this.byWeek).map(Number).sort((a, b) => a - b); };
+  // Sleeper's median game (settings.league_average_match): each regular-season week also counts a win for a top-half
+  // score and a loss otherwise; roster wins/losses leave it out. Finished weeks are cached in storage (they don't change).
+  async function medianRecords(src, lg, sched, currentWeek, storage) {
+    const sett = lg.settings || {};
+    if (!num(sett.league_average_match)) return {};  // (the reviews' weekly median results come from the build)
+    const ps = num(sett.playoff_week_start) || 99, out = {};
+    for (let w = 1; w < ps; w++) {
+      if (!sched.weekComplete(w)) break;
+      const key = "benchpress.mu." + lg.league_id + "." + w;
+      let pts = null;
+      try { pts = JSON.parse((storage && storage.getItem(key)) || "null"); } catch (e) { pts = null; }
+      if (!pts) {
+        const mu = (await src.v1("/league/" + lg.league_id + "/matchups/" + w)) || [];
+        pts = {};
+        mu.forEach(m => { pts[m.roster_id] = num(m.points); });
+        if (w < currentWeek - 1 && storage) try { storage.setItem(key, JSON.stringify(pts)); } catch (e) { /* full */ }
+      }
+      const vals = Object.values(pts);
+      if (!vals.length || !vals.some(Boolean)) continue;
+      Object.entries(pts).forEach(([r, v]) => {
+        const above = vals.filter(x => x > v).length;
+        (out[r] = out[r] || [0, 0])[above < vals.length / 2 ? 0 : 1] += 1;
+      });
+    }
+    return out;
+  }
+  function recStr(st, med) {
+    const m = med || [0, 0], w = num(st.wins) + m[0], l = num(st.losses) + m[1];
+    return w + "-" + l + (st.ties ? "-" + st.ties : "");
+  }
+
   Schedule.prototype.weekComplete = function (w) {
     const gs = this.games.filter(g => g.week === w);
     return gs.length > 0 && gs.every(g => g.status === "complete");
@@ -442,6 +473,7 @@
       for (const u of lusers || []) users[u.user_id] = u;
       const mine = (rosters || []).find(r => r.owner_id === userId || (r.co_owners || []).includes(userId));
       if (!mine) continue;
+      const med = await medianRecords(src, lg, sched, currentWeek, opts.storage);  // median-game wins/losses (benchpress.py median_records)
       const rosterIds = {};
       for (const r of rosters) rosterIds[r.roster_id] = r;
 
@@ -792,7 +824,7 @@
             proj: r1(oProj),
             live: r1(oLive), started: oStarted,
             subs_in: oSubsIn,
-            record: (ost.wins || 0) + "-" + (ost.losses || 0),
+            record: recStr({ wins: ost.wins, losses: ost.losses }, med[oro.roster_id]),
           };
         }
       }
@@ -802,7 +834,7 @@
       outLeagues.push({
         id: lid, name: lg.name, short, format: leagueFormat(lg),
         team_name: (meU.metadata || {}).team_name || meU.display_name || "",
-        record: (st.wins || 0) + "-" + (st.losses || 0) + (st.ties ? "-" + st.ties : ""),
+        record: recStr(st, med[mine.roster_id]),
         pf: r1(num(st.fpts) + num(st.fpts_decimal) / 100),
         // a past week can't be changed any more, so only its notes are kept
         lineup, bench, stash, alerts: week < currentWeek ? alerts.filter(a => a.level === "info" || a.level === "pitts") : alerts, opponent: oppInfo,

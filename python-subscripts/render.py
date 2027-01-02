@@ -107,7 +107,7 @@ def version_html():
     # tags are the bare number (1.0.1), so the release page is releases/tag/<version>
     ver = ('Bench Press Version: %s. Changelog: <a href="https://github.com/ecomte/bench-press/releases/tag/%s" '
            'target="_blank" rel="noopener">GitHub</a><br>' % (m.group(1), m.group(1))) if m else ""
-    return ver + "Copyright &copy; 2026 E Comte"
+    return ver + "Copyright &copy; 2027 E Comte"
 
 
 def page_html(d, live=False, recaps=None, cards=None):

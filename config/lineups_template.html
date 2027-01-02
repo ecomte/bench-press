@@ -144,13 +144,14 @@ h1 a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-un
 .mu{font:600 11px var(--mono);padding:1px 6px;border-radius:4px;background:var(--row2);color:var(--muted);white-space:nowrap}
 .mu.easy{background:rgba(60,207,142,.16);color:var(--good)}
 .mu.tough{background:rgba(255,92,108,.16);color:var(--bad)}
-.legend{font-size:12px;color:var(--muted);line-height:1.6}
+.legend{font-size:12px;color:var(--muted);line-height:1.6} .legend.blist{margin:0;padding-left:18px} .legend.blist li{margin:1px 0}
   .sample{background:rgba(242,163,58,.14);border:1px solid var(--accent);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px}
 .sample code{font-family:var(--mono)}
 footer{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
 .ver{font:11px/1.6 var(--mono);color:var(--dim);margin-top:8px}
 .ver a{color:var(--accent)}
-.tip .tag{margin-bottom:6px}
+.tip .tag{margin-bottom:6px} .tip .sublist{margin:4px 0 8px;padding-left:20px} .tip .sublist li{margin:2px 0}
+.allrc .subnote{max-width:440px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted)} .allrc .subnote a{color:var(--accent);font-weight:600}
 /* week recap pop-up (opened from the review button at the top of the page) */
 /* BP-42: all-leagues weekly review, at the top of the page */
 .allrc{margin-top:14px;display:flex;flex-direction:column;gap:8px}
@@ -245,7 +246,7 @@ details.sx:not([open])>summary.sect>span:first-child::before{content:"▸"} deta
 .tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))} @media (max-width:520px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .trade{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px} .trade.won{border-color:var(--good)} .trade.lost{border-color:var(--bad)}
 .trade .th{display:flex;justify-content:space-between;gap:8px;font:600 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-.trade .th b{color:var(--ink);text-transform:none;letter-spacing:0} .trade.won .th b{color:var(--good)} .trade.lost .th b{color:var(--bad)}
+.a-mid{color:var(--warn)} .trade .stot{font:600 12px var(--mono);color:var(--muted)} .trade .stot.e-good{color:var(--good)} .trade .stot.e-low{color:var(--bad)} .trade .test{margin-top:8px;font-size:12px;color:var(--muted)} .trade .test b{font-family:var(--mono)} .trade .th b{color:var(--ink);text-transform:none;letter-spacing:0} .trade.won .th b{color:var(--good)} .trade.lost .th b{color:var(--bad)}
 .trade .tsides{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px} .trade .tt{font-weight:700;font-size:13px;margin-bottom:2px}
 .trade ul{margin:0;padding-left:16px;font-size:13px} .tp{font:11px var(--mono);color:var(--muted)}
 .tile .v.grade{font-size:44px} .v.gA,.v.gB{color:var(--good)} .v.gC{color:var(--warn)} .v.gD,.v.gF{color:var(--bad)}
@@ -375,7 +376,14 @@ details.anotes[data-k=notesOpen] .cn{color:var(--info)}
   </section>
   <section class="tip" id="subscribe" hidden>
     <p class="tag">Like what you see?</p>
-    <p class="sub">Subscribers get more data analytics and recap features, like weekly recaps and season lineup efficiency. To be added as a subscriber, email <a href="mailto:e.comte96@gmail.com?subject=Bench%20Press%20subscriber">e.comte96@gmail.com</a>.</p>
+    <p class="sub">Subscribers also get:</p>
+    <ul class="sub sublist">
+      <li>Weekly reviews (every league, with trades and pickups)</li>
+      <li>Season review (awards, trades, luck, next season)</li>
+      <li>Lineup efficiency for each team and the season</li>
+    </ul>
+    <p class="sub">Subscriber pages are tested more, so their stats and notes may be more accurate.</p>
+    <p class="sub">To subscribe, email <a href="mailto:e.comte96@gmail.com?subject=Bench%20Press%20subscriber">e.comte96@gmail.com</a>.</p>
   </section>
   <footer id="foot"></footer>
   <dialog class="recap" id="recap" aria-label="Week recap" tabindex="-1"></dialog>
@@ -389,6 +397,15 @@ let DATA = /*__DATA__*/null;
 // Week recaps from the Python build (data/recaps/): {season, weeks: {week: {league id: recap}}, trend: {league id: [...]}}.
 // Kept apart from DATA, which the Refresh button replaces with a live build that has no recaps.
 const RECAPS = /*__RECAPS__*/null;
+// median-game leagues (BP-42 tweaks): RECAPS.med {lid: {week: "W"/"L"}} from the build. Each regular-season week then
+// counts two games in records (head-to-head + median), like Sleeper (a 9-19 team, not 5-9).
+if (RECAPS && RECAPS.med) {
+  Object.entries(RECAPS.med).forEach(([lid, m]) => {
+    ((RECAPS.trend || {})[lid] || []).forEach(p => { if (m[p.w]) p.mres = m[p.w]; });
+    Object.entries(RECAPS.weeks || {}).forEach(([w, byL]) => { if (byL[lid] && m[w]) byL[lid].mres = m[w]; });
+  });
+}
+function gm(o) { return o.mres ? [o.res, o.mres] : [o.res]; }  // a week's games for records: head-to-head, plus median
 // Player cards for the player pop-up, embedded in the local page only: {cards: {pid: card}} (playercard.py).
 // Hosted pages load data/cards/<pid>.json instead.
 const PCARDS = /*__PCARDS__*/null;
@@ -649,16 +666,17 @@ function render() {
     h += '<div class="sect"><span>IR / Taxi</span><span>' + L.stash.length + '</span></div><div class="card">' +
       L.stash.map(p => row("BN", p.reserve ? "IR" : "TX", p)).join("") + '</div>';
   }
-  h += '<p class="legend">Big number = projected points with this league\'s scoring. "Adj" moves Sleeper\'s projection ' +
-    (DATA.matchup_weight * 100).toFixed(0) + '% of the way toward what the opposing defense usually gives up to that position. ' +
-    '<span style="color:var(--good)">W Feast</span> marks players facing one of the 3 easiest defenses vs their position (a label only; the extra boost is off unless easy_matchup_boost is set), and <span style="color:var(--hold)">players who\'ve handled tough defenses</span> better than most get part of a tough-matchup penalty waived; the player notes say when. ' +
-    'Matchup tag: <span class="mu tough">red = top-8 toughest</span> <span class="mu easy">green = top-8 easiest</span>. ' +
-    '<span style="color:var(--return)">Return watch</span> flags a bench or IR player who is Out right now but still has a Sleeper projection higher than one of your starters, so he may be cleared by kickoff. ' +
-    '<span style="color:var(--warn)">Defense check</span> warns when your defense is one of the 8 worst this season or faces one of the 8 toughest offenses for defenses, so you can consider swapping it. ' +
-    (DATA.kp === false ? '' : '<span style="color:var(--pitts)">Kyle Pitts Alert!</span> shows up whenever Kyle Pitts is on your roster. We never recommend playing him, but it counts toward the red bubble when he\'s benched and projected over your tight end. ') +
-    '<span style="color:var(--wire)">Waivers</span> flags starters (defenses too) projected under ' + (DATA.fa_min === undefined ? 5 : DATA.fa_min) + ' points when nothing on your bench does better, so check free agency for an upgrade. ' +
-    'Orange rows are changes from your current Sleeper lineup. <span style="color:var(--good)">Green numbers</span> are real points from games already played (FINAL) or in progress (LIVE), with the projection underneath. Those players are locked, so they\'re never moved. ' +
-    'Auto-subs: Sleeper doesn\'t flag them for outside apps. After a starter\'s game, Sleeper swaps the auto-sub into the lineup, and from then on the sub simply shows up here as a regular starter in that slot, with the points counted.</p>';
+  // page legend (E, 2027-01-01: short bullets)
+  h += '<ul class="legend blist">' +
+    '<li><b>Big number</b> = projected points in this league\'s scoring. <b>Adj</b> = Sleeper\'s projection moved ' + (DATA.matchup_weight * 100).toFixed(0) + '% toward what the defense allows.</li>' +
+    '<li><span style="color:var(--good)">Green numbers</span> = real points (LIVE or FINAL); those players are locked.</li>' +
+    '<li>Orange rows = changes from your Sleeper lineup.</li>' +
+    '<li>Matchup tag: <span class="mu tough">red = 8 toughest</span> <span class="mu easy">green = 8 easiest</span>. <span style="color:var(--good)">W Feast</span> = one of the 3 easiest. <span style="color:var(--hold)">Handles tough Ds</span> = tough-matchup penalty partly waived.</li>' +
+    '<li><span style="color:var(--return)">Return watch</span> = Out now, but projects over one of your starters.</li>' +
+    '<li><span style="color:var(--warn)">Defense check</span> = your defense is bottom 8 or faces a top-8 offense.</li>' +
+    '<li><span style="color:var(--wire)">Waivers</span> = a starter projects under ' + (DATA.fa_min === undefined ? 5 : DATA.fa_min) + ' with no better bench option.</li>' +
+    (DATA.kp === false ? '' : '<li><span style="color:var(--pitts)">Kyle Pitts Alert!</span> = he\'s on your roster. We never recommend playing him.</li>') +
+    '<li>Auto-subs show up here only after Sleeper swaps them in, after the starter\'s game.</li></ul>';
   $("#panel").innerHTML = h;
   document.querySelectorAll("#panel details.anotes").forEach(d => d.addEventListener("toggle", () => store.set(d.dataset.k, d.open ? "1" : "0")));
   document.querySelectorAll("#panel .seg button").forEach(b => b.onclick = () => { mode = b.dataset.m; store.set("mode", mode); render(); });
@@ -677,6 +695,7 @@ function render() {
 function ord(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 function recapOf(w, id) {
   if (!RECAPS || String(RECAPS.season) !== String(DATA.season)) return null;
+  if (seasonCut && !seasonKeeps(id, w)) return null;
   return ((RECAPS.weeks || {})[w] || {})[id] || null;
 }
 // efficiency colors (BP-37). With a league average to compare against: green at or above the average, red under
@@ -781,8 +800,21 @@ function wireChart(trend) {
   svg.addEventListener("pointerleave", () => tip.hidden = true);
 }
 
+// Season review counts playoff weeks only when that team had a real winners-bracket game (RECAPS.finish[lid].pweeks);
+// weeks after it was knocked out or missed the playoffs aren't added (E, 2027-01-01). Weekly reviews keep every week.
+let seasonCut = false;
+function seasonKeeps(lid, w) {
+  if (isReg(lid, w)) return true;
+  const f = (RECAPS.finish || {})[lid];
+  return !f || !Array.isArray(f.pweeks) || f.pweeks.includes(+w);
+}
 function drawRecap() {
-  if (recapAt.season) return drawSeason();
+  if (recapAt.season) {
+    const tr0 = RECAPS.trend;
+    seasonCut = true;
+    RECAPS.trend = Object.fromEntries(Object.entries(tr0 || {}).map(([lid, ps]) => [lid, ps.filter(p => seasonKeeps(lid, p.w))]));
+    try { return drawSeason(); } finally { RECAPS.trend = tr0; seasonCut = false; }
+  }
   if (recapAt.id === ALL) return drawAll();
   const { w, id } = recapAt, r = recapOf(w, id), d = $("#recap");
   const L = DATA.leagues.find(l => l.id === id) || { short: "" };
@@ -857,7 +889,7 @@ function drawRecap() {
     const rank = { pitts: -1, pittsok: -1, good: 0, told: 1, right: 1.5, bad: 2, miss: 3, info: 4 };
     notes.sort((a, b) => (rank[a.k] ?? 9) - (rank[b.k] ?? 9));
     h += '<div class="sect"><span>Notes</span></div>' + rcNotes(notes, { pitts: "Kyle Pitts, Really?!", pittsok: "Kyle Pitts Alert!", good: "Nice", told: "Told Ya", right: "You Were Right", bad: "Ouch", miss: "Missed call", info: "Note" });
-    h += '<p class="legend">Efficiency = your points ÷ the most you could have scored with the best legal lineup from your roster that week (bench included, taxi squad left out). 100% means you started the best lineup.</p>';
+    h += '<p class="legend">Efficiency = points ÷ your best possible lineup (100% = you started it).</p>';
   } else if (recapTab === "players") {
     h += '<div class="sect"><span>Starters</span><span>Points</span></div><div class="card">' + r.st.map(s => rcRow(s.slot, s.label, s.p, false)).join("") + '</div>';
     h += '<div class="sect"><span>Bench</span><span>' + r.bn.length + '</span></div><div class="card">' +
@@ -973,7 +1005,7 @@ function allTrend(upTo) {
   const by = {};
   DATA.leagues.forEach(L => ((RECAPS.trend || {})[L.id] || []).forEach(p => { if (p.w <= upTo) (by[p.w] = by[p.w] || []).push(p); }));
   return Object.keys(by).map(Number).sort((a, b) => a - b).map(w => {
-    const ps = by[w], res = ps.map(p => p.res);
+    const ps = by[w], res = ps.flatMap(gm);
     return { w, eff: +avgOf(ps, p => p.eff).toFixed(1), avg: +avgOf(ps, p => p.avg).toFixed(1),
              pts: ps.reduce((a, p) => a + p.pts, 0), opt: ps.reduce((a, p) => a + p.opt, 0),
              res: recCls(res), rec: recW(res), bp: avgOf(ps.filter(p => p.bp > 0), p => p.bp), n: ps.length, all: ps };
@@ -984,15 +1016,22 @@ function allButton() {
   // week buttons to week 15 -> Week 15 Review)
   const box = $("#allrc"), w = recapWeeks().filter(x => x <= DATA.week).slice(-1)[0] || recapWeeks().slice(-1)[0];
   if (!box) return;
-  if (!w) { box.hidden = true; box.innerHTML = ""; return; }
+  if (!w) {
+    // pages without recaps (not in batch_users, e.g. live/?u= searches): say where the review buttons would be
+    if (!(RECAPS && Object.keys(RECAPS.weeks || {}).length)) {
+      box.hidden = false;
+      box.innerHTML = '<div class="subnote">Weekly and season reviews are for subscribers. To subscribe, email <a href="mailto:e.comte96@gmail.com?subject=Bench%20Press%20subscriber">e.comte96@gmail.com</a>.</div>';
+    } else { box.hidden = true; box.innerHTML = ""; }
+    return;
+  }
   const xs = allOf(w), eff = avgOf(xs, x => x.r.eff), lav = avgOf(xs, x => (x.r.lg || {}).avg_eff);
   box.hidden = false;
   box.innerHTML = '<button type="button" data-open="week" aria-label="Open your week ' + w + ' review">' +
     '<span class="ic">' + RC_ICON + '</span><span><span class="t1">Week ' + w + ' Review</span>' +
-    '<span class="t2">' + (xs.length === 1 ? 'Your league' : 'All ' + xs.length + ' leagues') + ' · went ' + recW(xs.map(x => x.r.res)) +
+    '<span class="t2">' + (xs.length === 1 ? 'Your league' : 'All ' + xs.length + ' leagues') + ' · went ' + recW(xs.flatMap(x => gm(x.r))) +
     ' · <span class="' + effCls(eff, lav) + '">' + pct1(eff) + '</span> efficiency</span></span><span class="go">›</span></button>';
   if (seasonOn()) {  // season review (BP-42), only for season_review_users for now
-    const sx = seasonAll(), sr = sx.filter(x => isReg(x.L.id, x.w)).map(x => x.r.res), se = avgOf(sx, x => x.r.eff), sa = avgOf(sx, x => (x.r.lg || {}).avg_eff);
+    const sx = seasonAll(), sr = sx.filter(x => isReg(x.L.id, x.w)).flatMap(x => gm(x.r)), se = avgOf(sx, x => x.r.eff), sa = avgOf(sx, x => (x.r.lg || {}).avg_eff);
     box.innerHTML += '<button type="button" class="season" data-open="season" aria-label="Open your Season Review">' +
       '<span class="ic">' + TROPHY + '</span><span><span class="t1">' + esc(DATA.season) + ' Season Review</span>' +
       '<span class="t2">through week ' + recapWeeks().slice(-1)[0] + ' · ' + recW(sr) + ' · <span class="' + effCls(se, sa) + '">' + pct1(se) + '</span> efficiency</span></span><span class="go">›</span></button>';
@@ -1015,7 +1054,7 @@ function pittsLeagues(xs) {
 function drawAll() {
   const w = recapAt.w, d = $("#recap"), xs = allOf(w);
   if (!xs.length) { d.innerHTML = '<div class="rc"><p>No recaps for week ' + w + '.</p></div>'; return; }
-  const res = xs.map(x => x.r.res), rc = recCls(res);
+  const res = xs.flatMap(x => gm(x.r)), rc = recCls(res);
   const tot = xs.reduce((a, x) => a + (+x.r.pts || 0), 0);
   const word = rc === "W" ? "Went" : rc === "L" ? "Went" : "Split";
   let h = '<div class="rc"><div class="top"><div><div class="rtitle">Weekly <span>Review</span></div><p class="rhint">Close the review to view your lineups.</p><div class="eyebrow">Week ' + w + '<span class="allpill">All Leagues</span></div>' +
@@ -1032,7 +1071,7 @@ function drawAll() {
   const ranked = xs.slice().sort((a, b) => rel(b) - rel(a));
 
   if (allTab === "summary") {
-    const season = DATA.leagues.flatMap(L => regTrend(L.id).filter(p => p.w <= w).map(p => p.res));
+    const season = DATA.leagues.flatMap(L => regTrend(L.id).filter(p => p.w <= w).flatMap(gm));
     const left = xs.reduce((a, x) => a + (+x.r.left || 0), 0), opt = xs.reduce((a, x) => a + (+x.r.opt || 0), 0);
     h += '<div class="tiles">' +
       '<div class="tile"><div class="k">Efficiency</div><div class="v ' + effCls(eff, lav) + '">' + pct1(eff) + '</div><div class="s">average of your ' + xs.length + ' team' + (xs.length === 1 ? '' : 's') + ' · their leagues avg ' + effSpan(lav, pct1(lav)) + '</div></div>' +
@@ -1078,8 +1117,7 @@ function drawAll() {
     const miss = xs.flatMap(({ L, r }) => (r.beat || []).map(b => ({ L, b }))).sort((a, b) => b.b.gain - a.b.gain)[0];
     if (miss) notes.push({ k: "miss", t: "Costliest bench call: " + miss.b.b + " scored " + f1(miss.b.bp) + " on your " + miss.L.short + " bench, " + f1(miss.b.gain) + " more than " + miss.b.s + " at " + miss.b.slot + "." });
     if (notes.length) h += '<div class="sect"><span>Notes</span></div>' + rcNotes(notes, { pitts: "Kyle Pitts Alert!", good: "Nice", told: "Told Ya", bad: "Ouch", miss: "Missed call" });
-    h += '<p class="legend">This review covers every league on your page. Efficiency = points ÷ the most you could have scored with the best legal lineup, averaged over your teams. ' +
-      'Best and worst league compare each team\'s efficiency with its own league\'s average, since shallow benches make high efficiency easier in some leagues. Use the league buttons at the top (or tap a league in the Leagues tab) for that league\'s full review.</p>';
+    h += '<p class="legend">Efficiency = points ÷ your best possible lineup, averaged over your teams. Best and worst league compare with each league\'s average.</p>';
   } else if (allTab === "leagues") {
     // sortable: tap a column header (again to flip it). Default = best to worst against each league's own average.
     const ws = lgSort.wk, ss = lgSort.ss;
@@ -1100,7 +1138,7 @@ function drawAll() {
     const srows0 = DATA.leagues.map(L => {
       const ps = ((RECAPS.trend || {})[L.id] || []).filter(p => p.w <= w), rs = ps.filter(p => isReg(L.id, p.w));
       const c = { W: 0, L: 0, T: 0 }; rs.forEach(p => { if (c[p.res] != null) c[p.res]++; });
-      return ps.length ? { L, n: ps.length, eff: avgOf(ps, p => p.eff), avg: avgOf(ps, p => p.avg), rec: recW(rs.map(p => p.res)), wp: (c.W + c.T / 2) / ps.length } : null;
+      return ps.length ? { L, n: ps.length, eff: avgOf(ps, p => p.eff), avg: avgOf(ps, p => p.avg), rec: recW(rs.flatMap(gm)), wp: (c.W + c.T / 2) / ps.length } : null;
     }).filter(Boolean).sort((a, b) => (b.eff - b.avg) - (a.eff - a.avg));
     const ssKey = { rec: x => x.wp, eff: x => x.eff, avg: x => x.avg };
     const srows = ss ? srows0.slice().sort((a, b) => (ssKey[ss.k](b) - ssKey[ss.k](a)) * (ss.up ? -1 : 1)) : srows0;
@@ -1172,7 +1210,8 @@ function autoOpenAll() {
 // ---- Season review (BP-42) ------------------------------------------------------------------------
 // The whole season so far from the saved weekly recaps, all leagues or one at a time. Only on pages whose user is in
 // season_review_users (config.json), which sets RECAPS.season_review in the build, while it's being tried out.
-// A "Your season review is in!" pop-up offers it once per season (localStorage benchpress.seasonAsk.<user>).
+// A "Your season review is in!" pop-up shows on every visit until it's closed (Open, Continue or Esc; localStorage
+// benchpress.seasonAsk.<user>), and no longer after RECAPS.sr_end (a week after the Super Bowl).
 let seasonTab = store.get("seasonTab", "summary");
 let snSort = null;  // season Leagues table sort {k, up}
 function seasonOn() { return !!(RECAPS && RECAPS.season_review && recapWeeks().length); }
@@ -1196,9 +1235,9 @@ function snav(id) {
   return '<div class="rnav"><div class="lgtog' + (lgs.some(top3) ? ' crowned' : '') + '" role="group" aria-label="League">' +
     '<button type="button" data-sl="' + ALL + '" aria-pressed="' + (id === ALL) + '">All Leagues</button>' +
     lgs.map(L => {
-      const ps = regTrend(L.id), rc = recCls(ps.map(p => p.res));
+      const ps = regTrend(L.id), rc = recCls(ps.flatMap(gm));
       return '<button type="button" class="' + rc + '" data-sl="' + esc(L.id) + '" aria-pressed="' + (id === L.id) + '">' + crownTag(top3(L)) + esc(L.short) +
-        ' <span class="rd ' + rc + '">' + recW(ps.map(p => p.res)) + '</span></button>';
+        ' <span class="rd ' + rc + '">' + recW(ps.flatMap(gm)) + '</span></button>';
     }).join("") + '</div></div>';
 }
 // season notes over a set of league-weeks (all leagues, or one league)
@@ -1229,40 +1268,7 @@ function seasonNotes(xs, many) {
   if (miss) notes.push({ k: "miss", t: "Costliest bench call: " + miss.b.b + " scored " + f1(miss.b.bp) + " on your bench" + where(miss.x) + ", " + f1(miss.b.gain) + " more than " + miss.b.s + "." });
   return rcNotes(notes, { pitts: "Kyle Pitts, Really?!", pittsok: "Kyle Pitts Alert!", good: "Nice", told: "Told Ya", right: "You Were Right", bad: "Ouch", miss: "Missed call" });
 }
-// ---- Season review extras (BP-42): tips, boom or bust, next season preview --------------------------
-// boom-or-bust players: 6+ saved games for one of your teams, averaging 7+, with big swings. A boom = 1.5x his
-// average and 5+ over it; a bust = half his average or less. Bench games he scored 0 in aren't saved in the recaps.
-function boomBust(xs) {
-  const by = {};
-  xs.forEach(x => {
-    const add = (p, st) => { if (!p || p.pos === "DEF" || p.pos === "K") return; const k = x.L.id + ":" + p.id;
-      (by[k] = by[k] || { name: p.name, pos: p.pos, L: x.L, g: [] }).g.push({ pts: +p.pts || 0, st, w: x.w }); };
-    (x.r.st || []).forEach(s => add(s.p, true));
-    (x.r.bn || []).forEach(e => add(e, false));
-  });
-  return Object.values(by).map(b => {
-    const n = b.g.length, avg = b.g.reduce((a, g) => a + g.pts, 0) / n;
-    const sd = Math.sqrt(b.g.reduce((a, g) => a + (g.pts - avg) ** 2, 0) / n);
-    const boom = b.g.filter(g => g.pts >= 1.5 * avg && g.pts >= avg + 5), bust = b.g.filter(g => g.pts <= 0.5 * avg);
-    return Object.assign(b, { n, avg, cv: avg ? sd / avg : 0, boom, bust, sb: boom.filter(g => g.st).length, ss: bust.filter(g => g.st).length });
-  }).filter(b => b.n >= 6 && b.avg >= 7 && b.cv >= 0.55 && b.boom.length >= 2 && b.bust.length >= 2).sort((a, b) => b.cv - a.cv);
-}
-function bbHtml(xs, many) {
-  const bb = boomBust(xs);
-  if (!bb.length) return rcNotes([{ k: "info", t: "No real boom-or-bust players on your roster this season (6+ games, big swings both ways)." }], {});
-  const booms = bb.reduce((a, b) => a + b.boom.length, 0), sb = bb.reduce((a, b) => a + b.sb, 0);
-  const busts = bb.reduce((a, b) => a + b.bust.length, 0), ss = bb.reduce((a, b) => a + b.ss, 0);
-  const pc = (a, b) => Math.round(100 * a / b) + "%";
-  const out = [{ k: sb / booms >= ss / busts ? "good" : "bad", t: "You played your boom-or-bust players in " + pc(sb, booms) + " of their boom games (" + sb + " of " + booms + ") and " +
-    pc(ss, busts) + " of their bust games (" + ss + " of " + busts + ")." + (sb / booms >= ss / busts + 0.15 ? " Good timing." : sb / booms < ss / busts ? " You mostly caught them on the bad weeks." : "") }];
-  bb.slice(0, 5).forEach(b => {
-    const lg = many ? " (" + b.L.short + ")" : "", t1 = b.sb + " of his " + b.boom.length + " boom games", t2 = b.ss + " of his " + b.bust.length + " busts";
-    const good = b.sb / b.boom.length >= 0.6 && b.ss / b.bust.length <= 0.5, bad = b.ss / b.bust.length > b.sb / b.boom.length;
-    out.push({ k: good ? "good" : bad ? "bad" : "info", t: b.name + lg + ", " + b.pos + ", averaged " + f1(b.avg) + ": " +
-      (good ? "you timed him well, starting him in " + t1 + " and only " + t2 + "." : bad ? "you mostly had him in on the bust games: " + t2 + ", but only " + t1 + "." : "you started him in " + t1 + " and " + t2 + ".") });
-  });
-  return rcNotes(out, { good: "Boom", bad: "Bust", info: "Swings" });
-}
+// ---- Season review extras (BP-42): tips, next season preview --------------------------
 function seasonTips(xs, many) {
   const tips = [];
   const slot = {};
@@ -1395,15 +1401,27 @@ function nextHtml(list) {
 }
 // ---- Trades & waivers (BP-42) ----------------------------------------------------------------------------
 // RECAPS.txs {league: {me {tr, wv, fa, faab}, n, rank_tr, rank_add, avg_tr, avg_add, avg_faab, budget, wk {week: {tr, wv, fa, faab}},
-// trades [{w, me, sides [{team, me, got [[pid, name, pos, from team, starter pts since]], picks [[season, round, from team]], faab}]}]}}
+// trades [{w, me, sides [{team, me, got [[pid, name, pos, from team, total pts since, bench too (+ injured credit), injured credit, weeks credited, age on the trade date]],
+//   picks [[season, round, from team, pick points]], faab}]}]}}
+// Trade scoring (BP-42 tweaks): a pick earns points per week since the trade (1st 11, 2nd 6, 3rd 3, 4th 2; config
+// trade_pick_points 8/4/2/1; trade_future_pick_factors: 75% for the draft after the next one, 50% later; picks carry [season,
+// round, from team, points, drafts past the next one (0/1/2+), used [pid, name, pos, age, exact pick e.g. 1.03] or 0]: a pick already used in a finished
+// draft scores the drafted player's real points); in dynasty leagues a player who missed his team's last game before the trade earns his pre-trade
+// average (6 with none, trade_injured_default) each week his team plays until he's back. Both added in the build.
 // from Sleeper transactions and matchups. Every page with recaps gets it (the weekly review's Trades tab).
 function txOf(id) { return ((RECAPS.txs || {})[id]) || null; }
-function tradeScore(t) {  // your side: starter points of the players you got vs what the players you sent scored for their new teams
+function tradeScore(t) {  // your side: total points (bench too) of the players you got vs what the players you sent scored for their new teams
   const mine = t.sides.find(s => s.me);
   if (!mine) return null;
-  const got = mine.got.reduce((a, g) => a + (+g[4] || 0), 0);
-  const sent = t.sides.filter(s => !s.me).reduce((a, s) => a + s.got.filter(g => g[3] === mine.team).reduce((b, g) => b + (+g[4] || 0), 0), 0);
-  return { got, sent, d: got - sent };
+  const pk = ps => ps.reduce((a, p) => a + (+p[3] || 0), 0);  // draft pick points (build: per week since the trade)
+  const got = mine.got.reduce((a, g) => a + (+g[4] || 0), 0) + pk(mine.picks);
+  const sent = t.sides.filter(s => !s.me).reduce((a, s) => a + s.got.filter(g => g[3] === mine.team).reduce((b, g) => b + (+g[4] || 0), 0) + pk(s.picks.filter(p => p[2] === mine.team)), 0);
+  // immediate value: only real points since the trade (no pick points, no hurt-player credit)
+  const now = g => (+g[4] || 0) - (+g[5] || 0);
+  const usedPk = ps => ps.filter(p => p[5]).reduce((a, p) => a + (+p[3] || 0), 0);  // used picks score real points
+  const gotNow = mine.got.reduce((a, g) => a + now(g), 0) + usedPk(mine.picks);
+  const sentNow = t.sides.filter(s => !s.me).reduce((a, s) => a + s.got.filter(g => g[3] === mine.team).reduce((b, g) => b + now(g), 0) + usedPk(s.picks.filter(p => p[2] === mine.team)), 0);
+  return { got, sent, d: got - sent, now: gotNow - sentNow };
 }
 function lastWeek() { return recapWeeks().slice(-1)[0] || DATA.week; }
 function tradeVerdict(t) {
@@ -1413,14 +1431,48 @@ function tradeVerdict(t) {
   if (Math.abs(sc.d) < 5) return { sc, k: "", t: "Even so far" };
   return sc.d > 0 ? { sc, k: "won", t: "You're winning it by " + f1(sc.d) } : { sc, k: "lost", t: "You're losing it by " + f1(-sc.d) };
 }
+// age on the trade date (E): green 26.4 and younger, yellow 26.5-29.9, red 30.0 and older; QBs last longer:
+// green 29.0 and younger, yellow 29.1-35.5, red 35.6 and older
+function ageTag(a, pos) {
+  a = +a; const [g, y] = pos === "QB" ? [29.0, 35.5] : [26.4, 29.9];
+  return '<span class="' + (a <= g ? 'e-good' : a <= y ? 'a-mid' : 'e-low') + '">age ' + a.toFixed(1) + '</span>';
+}
+// each side's total (players' points since + pick points): green for the side that won, red for the one that lost
+// (within 5 points is even, no color; a trade from the last week is too early to call) (E, 2027-01-01)
+function sideSum(s) { return s.got.reduce((a, g) => a + (+g[4] || 0), 0) + s.picks.reduce((a, p) => a + (+p[3] || 0), 0); }
+function sideTot(t, s) {
+  const ts = t.sides.map(sideSum), v = sideSum(s), hi = Math.max(...ts), lo = Math.min(...ts);
+  const call = ts.length > 1 && hi - lo >= 5 && lastWeek() - t.w >= 1;
+  const k = call && v === hi ? 'e-good' : call && v === lo ? 'e-low' : '';
+  return ' <span class="stot ' + k + '">· ' + f1(v) + ' pts</span>';
+}
+// the legend under the trades: how a side is scored and how draft picks are estimated (E, 2027-01-01). The numbers match
+// the config defaults (trade_pick_points 8/4/2/1, trade_pick_weeks 16, trade_future_pick_factors 75%/50%).
+function tradeLegend() {  // values from the config (RECAPS.tp: trade_pick_points x trade_pick_weeks)
+  const tp = RECAPS.tp || { pts: [8, 4, 2, 1], wks: 16 };
+  return '<p class="legend"><b>Draft pick values</b> (picks not used yet; a used pick counts the player it became):<br>' +
+    tp.pts.map((v, i) => ord(i + 1) + ' round draft pick: ' + Math.round(v * tp.wks) + ' points').join('<br>') + '<br>' +
+    'Picks in later seasons\' drafts are weighed slightly less.</p>';
+}
 function tradeCard(t, L, many, label) {
   const v = tradeVerdict(t);
   return '<div class="trade ' + (v ? v.k : 'other') + '"><div class="th"><span>' + (label ? '<em>' + label + '</em> · ' : '') + 'Week ' + t.w + (many ? ' · ' + esc(L.short) : '') + '</span>' + (v ? '<b>' + esc(v.t) + '</b>' : '') + '</div><div class="tsides">' +
-    t.sides.map(s => '<div class="tsd"><div class="tt">' + (s.me ? 'You got' : esc(s.team) + ' got') + '</div><ul>' +
-      s.got.map(g => '<li>' + esc(g[1]) + ' <span class="tp">' + esc(g[2] || '') + ' · ' + f1(g[4]) + ' starter pts since</span></li>').join("") +
-      s.picks.map(p => '<li>' + esc(p[0]) + ' ' + ord(p[1]) + '-round pick' + (p[2] ? ' <span class="tp">(' + esc(p[2]) + '\'s)</span>' : '') + '</li>').join("") +
+    t.sides.map(s => '<div class="tsd"><div class="tt">' + (s.me ? 'You got' : esc(s.team) + ' got') + sideTot(t, s) + '</div><ul>' +
+      s.got.map(g => '<li>' + esc(g[1]) + ' <span class="tp">' + esc(g[2] || '') + (g[7] ? ' · ' + ageTag(g[7], g[2]) : '') + ' · ' + f1(g[4]) + ' pts since' +
+        (g[5] ? ' (incl. ' + f1(g[5]) + ' while hurt, ' + g[6] + ' wk' + (g[6] === 1 ? '' : 's') + ')' : '') + '</span></li>').join("") +
+      s.picks.map(p => '<li>' + esc(p[0]) + ' ' + ord(p[1]) + '-round pick' + (p[5] && p[5][4] ? ' (' + esc(p[5][4]) + ')' : '') + (p[2] ? ' <span class="tp">(' + esc(p[2]) + '\'s)</span>' : '') +
+        (p[5] ? ' → ' + esc(p[5][1]) + ' <span class="tp">' + esc(p[5][2] || '') + (p[5][3] ? ' · ' + ageTag(p[5][3], p[5][2]) : '') + ' · ' + f1(p[3]) + ' pts since</span>' :
+          p[3] ? ' <span class="tp">· ' + f1(p[3]) + ' pts (estimate' + (p[4] === 1 ? ', draft after next, 75%' : p[4] >= 2 ? ', 2+ drafts out, 50%' : '') + ')</span>' : '') + '</li>').join("") +
       (s.faab > 0 ? '<li>$' + s.faab + ' FAAB</li>' : '') + (!s.got.length && !s.picks.length && !(s.faab > 0) ? '<li class="tp">nothing listed</li>' : '') +
-      '</ul></div>').join("") + '</div></div>';
+      '</ul></div>').join("") + '</div>' + tradeEst(t, v) + '</div>';
+}
+// trades with draft picks (or a player hurt when traded) are scored with estimates: say so, and give the immediate value
+function tradeEst(t, v) {
+  const pk = t.sides.some(s => s.picks.some(p => !p[5])), hurt = t.sides.some(s => s.got.some(g => +g[5] > 0));
+  if (!pk && !hurt) return "";
+  const why = pk && hurt ? "Draft picks and a player who was hurt when traded are involved" : pk ? "Draft picks are involved" : "A player who was hurt when traded is involved";
+  const im = v && v.sc ? ' Immediate value: <b class="' + (v.sc.now >= 0 ? 'e-good' : 'e-low') + '">' + (v.sc.now >= 0 ? '+' : '') + f1(v.sc.now) + '</b> (the real points since, bench included, with no estimates).' : '';
+  return '<div class="test">' + why + ', so these numbers are an estimate.' + im + '</div>';
 }
 // the tiles: trades made, waiver claims, free-agent adds, FAAB spent (one league: vs the league; all leagues: totals)
 function txTiles(ids, many, w) {
@@ -1465,7 +1517,7 @@ function txHtml(ids, many, xs) {
   let h = '<div class="sect"><span>Trades &amp; Waivers</span><span>' + (many ? 'all leagues' : '') + '</span></div>' + tl + (notes.length ? rcNotes(notes, {}) : '');
   if (best && best.v.sc.d > 0) h += tradeCard(best.t, best.L, many, "Your best trade");
   if (worst && worst.v.sc.d < 0 && worst !== best) h += tradeCard(worst.t, worst.L, many, "Your worst trade");
-  if (myTrades(ids).length) h += '<p class="legend">Every trade is in the Trades tab.</p>';
+  if (myTrades(ids).length) h += '<p class="legend">Every trade is in the Transactions tab.</p>';
   return h;
 }
 // Trades tab (season review): everything; weekly review: one week (w)
@@ -1478,6 +1530,7 @@ function tradesTab(ids, many, w) {
     rcNotes([{ k: "info", t: w ? "You didn't make a trade this week." : "You didn't make a trade this season." }], {}));
   h += '<div class="sect"><span>League trades</span><span>' + others.length + '</span></div>' + (others.length ? others.map(x => tradeCard(x.t, x.L, many)).join("") :
     rcNotes([{ k: "info", t: "No other trades in " + (many ? "your leagues" : "this league") + (w ? " this week." : " this season.") }], {}));
+  if (all.length) h += tradeLegend();
   // your pickups: waiver claims and free-agent adds, with the bid, who you dropped and his starter points for you since
   const pu = ids.flatMap(id => { const L = DATA.leagues.find(l => l.id === id), T = txOf(id); if (!L || !T) return [];
     return Object.entries(T.wk || {}).filter(([wk]) => !w || +wk === w).flatMap(([wk, m]) => (m.adds || []).map(a => ({ a, L, w: +wk }))); })
@@ -1493,7 +1546,7 @@ function tradesTab(ids, many, w) {
     dr.map(({ d, L }) => '<tr><td>' + esc(d[1]) + ' <span class="tp">' + esc(d[2] || '') + '</span><div class="tp">' + (w ? '' : 'dropped week ' + d[3] + ' · ') + (many ? esc(L.short) + ' · ' : '') +
       (d[6] ? 'picked up by ' + esc(d[6]) : 'still a free agent or dropped again') + '</div></td><td class="n ' + (d[5] && d[4] / d[5] >= 12 ? 'e-low' : '') + '">' + f1(d[4]) + (d[5] ? '<div class="tp">' + d[5] + ' game' + (d[5] === 1 ? '' : 's') + '</div>' : '') + '</td></tr>').join("") + '</table></div>' :
     rcNotes([{ k: "info", t: w ? "You didn't drop anyone this week." : "You didn't drop anyone this season." }], {}));
-  h += '<p class="legend">Pickups: Pts = his points while he was on your roster, bench included (and how many came in your starting lineup) ("for X" = who you dropped to make room; red = you dropped him later). Trades: points are starter points after the move, for the team that got the player (bench points don\'t count). Draft picks and FAAB in a trade aren\'t scored. A trade is "even" within 5 points. Dropped players: Pts since = his half-PPR points in the weeks after you let him go, for anyone (red = 12+ a game).</p>';
+  h += '<p class="legend">Pickups: Pts = his points while he was on your roster, bench included (and how many came in your starting lineup) ("for X" = who you dropped to make room; red = you dropped him later). Dropped players: Pts since = his half-PPR points in the weeks after you let him go, for anyone (red = 12+ a game).</p>';
   return h;
 }
 
@@ -1512,6 +1565,7 @@ function draftOf(id, xs) {
   return { all: e, g, hit, grade, best: g.slice().sort((a, b) => b.v - a.v)[0], worst: g.filter(x => x.rd <= 6).sort((a, b) => a.v - b.v)[0], bands };
 }
 function draftHtml(xs, ids, many) {
+  if (many) return "";  // individual league view only (E, 2027-01-01)
   const lgs = ids.filter(id => (RECAPS.ltype || {})[id] === 0).map(id => ({ L: DATA.leagues.find(l => l.id === id), D: draftOf(id, xs) })).filter(x => x.L && x.D);
   if (!lgs.length) return "";
   const fin = x => x.pos + x.pr + ' · OVR' + x.ovr;
@@ -1670,7 +1724,14 @@ function placeWord(f) {
 // a note on how the league's luck went, from the final standings and the weekly recaps (all-play record)
 function leagueLuck(f, xs) {
   const out = [];
-  if (f && f.final) {
+  // Super Unlucky (E, 2027-01-01): top 2 in both the standings and points (and 1st in one of them), and your season ended
+  // without a spot in the championship game (shows once you're knocked out of the title run, f.title_out, even with a
+  // placement game left)
+  const top = f && f.reg <= 2 && f.pf_rank <= 2 && (f.reg === 1 || f.pf_rank === 1);
+  if (top && (f.final || f.done || f.title_out) && f.place !== 1 && f.place !== 2) {
+    out.push({ k: "bad", lab: "Super Unlucky", t: ord(f.reg) + " in the standings and " + ord(f.pf_rank) + " in points, and you didn't even make the championship game" +
+      (f.place ? " (finished " + ord(f.place) + ")" : "") + ". You did everything right all season. The playoffs just didn't care." });
+  } else if (f && f.final) {
     if (f.place !== 1 && f.reg === 1 && f.pf_rank === 1) out.push({ k: "bad", lab: "Brutal luck", t: "Best record and the most points in the league, and still no title. That's fantasy football at its cruelest. Great season anyway." });
     else if (f.place !== 1 && f.reg === 1) out.push({ k: "bad", lab: "Brutal luck", t: "You finished the regular season on top, but the playoffs had other plans. Great season anyway." });
     else if (f.place !== 1 && f.pf_rank === 1) out.push({ k: "bad", lab: "Bad luck", t: "You scored the most points in the league and still came up short. The schedule wasn't on your side." });
@@ -1708,7 +1769,7 @@ function standingsHtml(ids) {
   if (pr.length) {
     const w = pr.reduce((a, x) => a + x.f.pw, 0), l = pr.reduce((a, x) => a + x.f.pl, 0), made = pr.filter(x => x.f.playoffs).length;
     h += '<div class="tiles two"><div class="tile"><div class="k">Playoff games won</div><div class="v ' + (w ? 'e-good' : '') + '">' + w + '</div><div class="s">' +
-      (w + l ? 'playoff record ' + w + '-' + l : 'no playoff games yet') + '</div></div><div class="tile"><div class="k">Made the playoffs</div><div class="v">' + made + ' of ' + pr.length + '</div><div class="s">' +
+      (w + l ? 'playoff record ' + w + '-' + l : 'no playoff games yet') + '</div></div><div class="tile"><div class="k">Made the playoffs</div>' + (pr.length === 1 ? '<div class="v ' + (made ? 'e-good">✓' : 'e-low">✗') + '</div>' : '<div class="v">' + made + ' of ' + pr.length + '</div>') + '<div class="s">' +
       (pr.length === 1 ? (made ? 'in the bracket' : 'missed the bracket') : 'leagues') + ' · ' + pr.filter(x => x.f.place === 1).length + ' title' + (pr.filter(x => x.f.place === 1).length === 1 ? '' : 's') + '</div></div></div>';
   }
   return h;
@@ -1788,7 +1849,7 @@ function seasonAwards(xs, many, ids) {
   // Best Trade: your trade with the biggest starter-points edge so far (players you got vs players you sent)
   const bt = myTrades(ids).map(x => ({ x, v: tradeVerdict(x.t) })).filter(o => o.v && o.v.k === "won").sort((a, b) => b.v.sc.d - a.v.sc.d)[0];
   if (bt) { const g = bt.x.t.sides.find(s => s.me).got.slice().sort((a, b) => b[4] - a[4])[0];
-    aw.push(["🤝", "Best Trade", g ? g[1] : "Week " + bt.x.t.w, "traded for in week " + bt.x.t.w + (many ? " (" + bt.x.L.short + ")" : "") + ": +" + f1(bt.v.sc.d) + " starter points over what you gave up", g && g[0]]); }
+    aw.push(["🤝", "Best Trade", g ? g[1] : "Week " + bt.x.t.w, "traded for in week " + bt.x.t.w + (many ? " (" + bt.x.L.short + ")" : "") + ": +" + f1(bt.v.sc.d) + " points over what you gave up", g && g[0]]); }
   // Favorite Team: the NFL team with the most players on your rosters now (each player once, across leagues)
   const byTeam = {};
   Object.values(roster).forEach(p => { const t = p.team || (RECAPS.teams || {})[p.id]; if (t) (byTeam[t] = byTeam[t] || []).push(p); });
@@ -1826,19 +1887,31 @@ function luckHtml(xs, many, ids) {
     Math.round(100 * ap.wins / ap.games) + "% in your real games." });
   return notes.length ? '<div class="sect"><span>Luck</span></div>' + rcNotes(notes, {}) : "";
 }
+// leagues whose season isn't over for you yet (RECAPS.finish[lid].done): the review updates as they finish
+function stillPlaying(ids) {
+  const open = ids.filter(i => { const f = (RECAPS.finish || {})[i]; return f && f.done === false; }).map(i => (DATA.leagues.find(l => l.id === i) || {}).short).filter(Boolean);
+  if (!open.length) return "";
+  return '<p class="rhint sp-open">Still playing: ' + open.map(esc).join(", ") + '. This review updates once ' + (open.length === 1 ? 'that league is' : 'those leagues are') + ' done.</p>';
+}
+// playoff record (winners-bracket games, placement games too) over these leagues, for the Record tile (E, 2027-01-01)
+function poRec(ids) {
+  const fs = ids.map(i => (RECAPS.finish || {})[i]).filter(f => f && f.pw != null);
+  const w = fs.reduce((a, f) => a + f.pw, 0), l = fs.reduce((a, f) => a + f.pl, 0);
+  return w + l ? ' · playoffs <b class="res ' + (w > l ? 'W' : l > w ? 'L' : 'T') + '">' + w + '-' + l + '</b>' : '';
+}
 function drawSeason() {
   const d = $("#recap"), id = recapAt.id, many = id === ALL;
   const L = many ? null : DATA.leagues.find(l => l.id === id);
   const xs = seasonAll().filter(x => many || x.L.id === id);
   if (!xs.length) { d.innerHTML = '<div class="rc"><p>No recaps yet this season.</p></div>'; return; }
-  const res = xs.filter(x => isReg(x.L.id, x.w)).map(x => x.r.res), rc = recCls(res), last = recapWeeks().slice(-1)[0];  // regular season
+  const res = xs.filter(x => isReg(x.L.id, x.w)).flatMap(x => gm(x.r)), rc = recCls(res), last = recapWeeks().slice(-1)[0];  // regular season
   const pts = xs.reduce((a, x) => a + (+x.r.pts || 0), 0), left = xs.reduce((a, x) => a + (+x.r.left || 0), 0);
   const eff = avgOf(xs, x => x.r.eff), lav = avgOf(xs, x => (x.r.lg || {}).avg_eff);
   let h = '<div class="rc"><div class="top"><div><div class="rtitle">Season <span>Review</span></div><p class="rhint">Close the review to view your lineups.</p>' +
     '<div class="eyebrow">' + esc(DATA.season) + ' Season · through week ' + last + (many ? '<span class="allpill">All Leagues</span>' : ' · ' + esc(L.short)) + '</div>' +
     '<h3>Went <span class="res ' + rc + '">' + recW(res) + '</span></h3>' +
     '<div class="vs">' + (many ? xs.length + ' matchups in ' + new Set(xs.map(x => x.L.id)).size + ' leagues' : esc(L.team_name || L.name)) + ' · ' + f1(pts) + ' points</div></div>' +
-    '<button class="x" type="button" aria-label="Close review">×</button></div>' + snav(id);
+    '<button class="x" type="button" aria-label="Close review">×</button></div>' + snav(id) + stillPlaying(many ? DATA.leagues.map(l => l.id) : [id]);
   const tabs = many ? [["summary", "Summary"], ["leagues", "Leagues"], ["trades", "Transactions"], ["trends", "Trends"], ["tips", "Tips"], ["next", "Next Season"]]
     : [["summary", "Summary"], ["weeks", "Weeks"], ["trades", "Transactions"], ["trends", "Trends"], ["tips", "Tips"], ["next", "Next Season"]];
   let tb = seasonTab === "leagues" && !many ? "weeks" : seasonTab === "weeks" && many ? "leagues" : seasonTab;  // middle tab maps across
@@ -1857,11 +1930,11 @@ function drawSeason() {
     // most and least points in one matchup
     let ef = '<div class="sect"><span>Efficiency</span></div><div class="tiles">' +
       '<div class="tile"><div class="k">Season efficiency</div><div class="v ' + effCls(eff, lav) + '">' + pct1(eff) + '</div><div class="s">' + (many ? 'every matchup · their leagues avg ' : 'league avg ') + effSpan(lav, pct1(lav)) + '</div></div>' +
-      '<div class="tile"><div class="k">Record</div><div class="v res ' + rc + '">' + recW(res) + '</div><div class="s">' + Math.round(100 * wins / res.length) + '% wins</div></div>' +
+      '<div class="tile"><div class="k">Record</div><div class="v res ' + rc + '">' + recW(res) + '</div><div class="s">' + Math.round(100 * wins / res.length) + '% wins' + poRec(ids) + '</div></div>' +
       '<div class="tile"><div class="k">Points</div><div class="v">' + f1(pts) + '</div><div class="s">' + f1(pts / xs.length) + ' a game · ' + f1(left) + ' left on the bench</div></div></div>';
     const pair = (k1, a, k2, b, fmt) => '<div class="tiles two"><div class="tile"><div class="k">' + k1 + '</div>' + fmt(a) + '</div><div class="tile"><div class="k">' + k2 + '</div>' + fmt(b) + '</div></div>';
     if (many) {
-      const lr = DATA.leagues.map(L => { const ps = (RECAPS.trend || {})[L.id] || []; return ps.length ? { L, eff: avgOf(ps, p => p.eff), avg: avgOf(ps, p => p.avg), rec: recW(ps.filter(p => isReg(L.id, p.w)).map(p => p.res)) } : null; })
+      const lr = DATA.leagues.map(L => { const ps = (RECAPS.trend || {})[L.id] || []; return ps.length ? { L, eff: avgOf(ps, p => p.eff), avg: avgOf(ps, p => p.avg), rec: recW(ps.filter(p => isReg(L.id, p.w)).flatMap(gm)) } : null; })
         .filter(Boolean).sort((a, b) => (b.eff - b.avg) - (a.eff - a.avg));
       if (lr.length > 1) ef += pair("Best league", lr[0], "Worst league", lr[lr.length - 1], s => '<div class="v sm">' + esc(s.L.short) + '</div><div class="s">' +
         effSpan(s.eff, pct1(s.eff), s.avg) + ' (' + sgn(s.eff - s.avg) + ' eff% vs league avg) · ' + s.rec + '</div>');
@@ -1893,12 +1966,9 @@ function drawSeason() {
         '<div class="tile"><div class="k">Following Bench Press</div><div class="v ' + (gain >= 0 ? 'e-good' : 'e-low') + '">' + (gain >= 0 ? '+' : '') + f1(gain) + '</div><div class="s">points ' + (gain >= 0 ? 'more' : 'fewer') + ' than you scored, if you\'d started its lineup every week</div></div></div>';
     }
     sm += txHtml(ids, many, xs) + luckHtml(xs, many, ids) + draftHtml(xs, ids, many) + buildHtml(xs, ids, many);
-    sm += '<div class="sect"><span>Boom or bust</span><span>' + (many ? 'all rosters' : esc(L.short)) + '</span></div>' + bbHtml(xs, many);
     sm += '<div class="sect"><span>Season notes</span></div>' + seasonNotes(xs, many);
     h += collapsible(sm);
-    h += '<p class="legend">Covers every finished week with a recap. Tap a section title to fold it away. Efficiency = points ÷ the most you could have scored with the best legal lineup. Best and worst compare efficiency with the league\'s own average. ' +
-      'Boom or bust = players with 6+ games for your team, averaging 7+ with big swings. A boom game is 1.5x his average (and 5+ over it); a bust is half his average or less. Bench games where he scored 0 aren\'t saved, so bench busts can be undercounted. ' +
-      'Trade scores count starter points after the trade (draft picks and FAAB in a trade aren\'t scored). Best and worst pick compare each pick number with where the player finished overall (half PPR, QB/RB/WR/TE).</p>';
+    h += '<p class="legend">Efficiency = points ÷ your best possible lineup. Tap a section title to fold it.</p>';
   } else if (tb === "trades") {
     h += collapsible(tradesTab(ids, many));
   } else if (tb === "tips") {
@@ -1920,7 +1990,7 @@ function drawSeason() {
     const rows0 = DATA.leagues.map(L => {
       const ps = (RECAPS.trend || {})[L.id] || [];
       const c = { W: 0, L: 0, T: 0 }; ps.forEach(p => { if (c[p.res] != null) c[p.res]++; });
-      return ps.length ? { L, eff: avgOf(ps, p => p.eff), avg: avgOf(ps, p => p.avg), rec: recW(ps.filter(p => isReg(L.id, p.w)).map(p => p.res)), wp: (c.W + c.T / 2) / ps.length, pf: ps.reduce((a, p) => a + p.pts, 0) } : null;
+      return ps.length ? { L, eff: avgOf(ps, p => p.eff), avg: avgOf(ps, p => p.avg), rec: recW(ps.filter(p => isReg(L.id, p.w)).flatMap(gm)), wp: (c.W + c.T / 2) / ps.length, pf: ps.reduce((a, p) => a + p.pts, 0) } : null;
     }).filter(Boolean).sort((a, b) => (b.eff - b.avg) - (a.eff - a.avg));
     const key = { rec: x => x.wp, eff: x => x.eff, avg: x => x.avg, pf: x => x.pf };
     const rows = snSort ? rows0.slice().sort((a, b) => (key[snSort.k](b) - key[snSort.k](a)) * (snSort.up ? -1 : 1)) : rows0;
@@ -1980,16 +2050,21 @@ function drawSeason() {
 // "Your season review is in!": once per season per device, with the choice to open it or carry on to the page
 function seasonAskKey() { return "seasonAsk." + String(DATA.username || DATA.owner || "").toLowerCase(); }
 function seasonPrompt() {
-  if (!seasonOn() || store.get(seasonAskKey(), "") === String(DATA.season)) return false;
+  // asked once when the first league is done, and once more when they all are ("Your full season review is in!")
+  const full = !!RECAPS.season_over, want = String(DATA.season) + (full ? "-full" : ""), got = store.get(seasonAskKey(), "");
+  if (!seasonOn() || got === want || got === String(DATA.season) + "-full") return false;
+  // it comes back on every visit until closed, through the week after the Super Bowl (RECAPS.sr_end, from config)
+  if (RECAPS.sr_end && Date.now() > new Date(RECAPS.sr_end + "T23:59:59").getTime()) return false;
   const d = $("#sprompt"), xs = seasonAll();
-  d.innerHTML = '<div class="sp"><div class="rtitle">Your Season Review <span>is in!</span></div>' +
-    '<p>' + esc(DATA.season) + ' through week ' + recapWeeks().slice(-1)[0] + ': you went <b class="res ' + recCls(xs.map(x => x.r.res)) + '">' + recW(xs.map(x => x.r.res)) + '</b> across ' +
+  const regRes = xs.filter(x => isReg(x.L.id, x.w)).flatMap(x => gm(x.r));  // regular-season record, like everywhere else
+  d.innerHTML = '<div class="sp"><div class="rtitle">Your ' + (full && got ? 'Full ' : '') + 'Season Review <span>is in!</span></div>' + (full && got ? '<p>All of your leagues are done, so your review now covers the whole season.</p>' : '') + '' +
+    '<p>' + esc(DATA.season) + ' through week ' + recapWeeks().slice(-1)[0] + ': you went <b class="res ' + recCls(regRes) + '">' + recW(regRes) + '</b> in the regular season across ' +
     new Set(xs.map(x => x.L.id)).size + ' league' + (new Set(xs.map(x => x.L.id)).size === 1 ? '' : 's') + '. See how your season went: best and worst leagues and weeks, your MVP, and what the bench cost you.</p>' +
     '<div class="spb"><button type="button" class="go" data-sp="open">Open my Season Review</button><button type="button" data-sp="skip">Continue to Bench Press</button></div></div>';
-  const done = () => { store.set(seasonAskKey(), String(DATA.season)); if (d.close) d.close(); else d.removeAttribute("open"); };
+  const done = () => { store.set(seasonAskKey(), want); if (d.close) d.close(); else d.removeAttribute("open"); };
   d.querySelector('[data-sp="open"]').onclick = () => { done(); openSeason(ALL); };
   d.querySelector('[data-sp="skip"]').onclick = done;
-  d.addEventListener("cancel", () => store.set(seasonAskKey(), String(DATA.season)));  // Esc counts as Continue
+  d.addEventListener("cancel", () => store.set(seasonAskKey(), want));  // Esc counts as Continue
   if (d.showModal) d.showModal(); else d.setAttribute("open", "");
   return true;
 }

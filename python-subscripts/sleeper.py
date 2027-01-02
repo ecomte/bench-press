@@ -145,6 +145,11 @@ def traded_picks(league_id):
     return get("%s/league/%s/traded_picks" % (V1, league_id), "tx/picks_%s.json" % league_id, max_age_hours=12) or []
 
 
+def draft(draft_id):
+    """A draft: season, status, start_time and last_picked (ms). Kept a day."""
+    return get("%s/draft/%s" % (V1, draft_id), "drafts/draft_%s.json" % draft_id, max_age_hours=24) or {}
+
+
 def draft_picks(draft_id):
     """Every pick of a draft: player_id, picked_by (user id), round, pick_no. Kept a day once fetched."""
     return get("%s/draft/%s/picks" % (V1, draft_id), "drafts/picks_%s.json" % draft_id, max_age_hours=24) or []
