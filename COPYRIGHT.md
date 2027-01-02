@@ -1,7 +1,7 @@
 
 # Copyright
  
-Copyright (c) 2026 E Comte. All rights reserved.
+Copyright (c) 2027 E Comte. All rights reserved.
  
 This repository and its contents, including source code, page templates, documentation, and design, are the property of the copyright holder unless otherwise noted.
  
