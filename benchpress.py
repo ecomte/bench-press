@@ -826,7 +826,7 @@ def main():
                         tw += me_p > op_p
                         tl += me_p < op_p
                 fin[lid] = {"tw": tw, "tl": tl,
-                            "pweeks": pw_, "done": team_done, "league_done": league_done,"place": place, "final": any(m.get("p") == 1 and m.get("w") for m in br),
+                            "pweeks": pw_, "cw": (r_weeks(last_r)[0] if ps0 and last_r else None), "done": team_done, "league_done": league_done,"place": place, "final": any(m.get("p") == 1 and m.get("w") for m in br),
                             "playoffs": any(rid in (m.get("t1"), m.get("t2")) for m in br),
                             # playoff games won and lost (winners bracket, incl. placement games)
                             "pw": sum(1 for m in br if m.get("w") == rid and rid in (m.get("t1"), m.get("t2"))),
@@ -1083,6 +1083,9 @@ def main():
         recaps["season_over"] = done
         # the review opens once ANY of your teams is done (E, 2027-01-01); it says it updates as the rest finish
         some_done = any((fin.get(lid) or {}).get("done") for lid in recaps["ltype"])
+        # ...and for everyone once any league reaches its championship week (finish cw = first week of the bracket's last
+        # round), still alive or not (E, 2027-01-01); the review keeps updating until every game is final
+        some_done = some_done or any((fin.get(lid) or {}).get("cw") and current_week >= fin[lid]["cw"] for lid in recaps["ltype"])
         recaps["export"] = bool(cfg.get("season_review_export", True))  # "Save Current View" button on the season review
         # trade pick values for the trades legend (same config the build scores with)
         recaps["tp"] = {"pts": [num(v) for v in cfg.get("trade_pick_points", [8, 4, 2, 1])], "wks": num(cfg.get("trade_pick_weeks", 16)),
