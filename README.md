@@ -1,6 +1,6 @@
 # Bench Press
 
-[![Release](https://img.shields.io/badge/release-v3.0.2-green)](https://github.com/ecomte/bench-press/releases)
+[![Release](https://img.shields.io/badge/release-v3.0.3-green)](https://github.com/ecomte/bench-press/releases)
 
 **Open Bench Press: [ecomte.github.io/bench-press](https://ecomte.github.io/bench-press/)**. Search your Sleeper username to see your lineups.
 
@@ -43,6 +43,7 @@ This repository is the GitHub version of Bench Press. It began as a set of scrip
 | 3.0.0 | The season review is on for everyone: it opens once any of your teams' seasons is over (and again when all are), notes leagues still playing, skips playoff weeks without a real game, and has a **Save Current View** button to save it as an image. Trades score total points (bench included) with each team's total in green or red, player ages on the trade date, used picks as the player they became (e.g. 1.03), and unused picks at a flat estimate. Also median-game records in the reviews, a Super Unlucky note, toilet bowl records, playoff record on the Record tile, a bulleted subscriber note and shorter legends (BP-42). |
 | 3.0.1 | Patch: fixes pages for non-subscribers (including live search pages), where the season review pop-up check crashed and stopped Refresh from loading (BP-42). |
 | 3.0.2 | Patch: on phones the review tabs sit in an even grid (season review 3 by 2, weekly review 2 by 2) instead of a row you had to scroll sideways, and the "Eating W's?" section has an email link for issues, bugs and ideas (BP-42). |
+| 3.0.3 | Patch: the season review opens for everyone once any of their leagues reaches championship week, even if their teams are still playing; it keeps updating until every game is final (BP-47). |
 
 Release notes for each version are on the [Releases page](https://github.com/ecomte/bench-press/releases). The original design and trade-offs are in [docs/static-site-plan.md](docs/static-site-plan.md).
 
@@ -155,7 +156,7 @@ New in BP-42. One pop-up for every finished week, built in the page from the sav
 
 ### Season review
 
-New in BP-42, on for everyone since the BP-42 review tweaks (`season_review_all` true). It's meant for after the fantasy season: a page gets it once any one of its teams is done (its league has a champion, it missed the playoffs, or it has no bracket game left), and the pop-up appears then. While other leagues are still going, the review says "Still playing: ..." and updates as they finish. Playoff weeks count only when that team had a real winners-bracket game (recaps finish `pweeks`, from the bracket rounds and Sleeper's `playoff_round_type`), so weeks after it was knocked out or missed the playoffs aren't added. Weekly reviews keep every week. Users in `season_review_users` get it any time, to test it (the build sets `season_review` and `season_over` in the page's recaps). Built in the page from every saved weekly recap of the season.
+New in BP-42, on for everyone since the BP-42 review tweaks (`season_review_all` true). It's meant for after the fantasy season: a page gets it once any of its leagues reaches its championship week, or any one of its teams is done (its league has a champion, it missed the playoffs, or it has no bracket game left), and the pop-up appears then. While other leagues are still going, the review says "Still playing: ..." and updates as they finish. Playoff weeks count only when that team had a real winners-bracket game (recaps finish `pweeks`, from the bracket rounds and Sleeper's `playoff_round_type`), so weeks after it was knocked out or missed the playoffs aren't added. Weekly reviews keep every week. Users in `season_review_users` get it any time, to test it (the build sets `season_review` and `season_over` in the page's recaps). Built in the page from every saved weekly recap of the season.
 
 - **"Your season review is in!"** pops up on every visit until you close it (**Open my season review**, **Continue to Bench Press** or Esc; then it's done for the season on that device, `localStorage` key `benchpress.seasonAsk.<user>`). When all of your leagues are done it comes back once more as "Your Full Season Review is in!" (stored `<season>-full`). It stops appearing a week after the Super Bowl (config `super_bowl` + `season_prompt_days`, sent to the page as recaps `sr_end`); the button stays. That load skips the Tuesday/Wednesday weekly review pop-up. A green **<season> Season Review** button under the Week N Review button opens it any time.
 - Same layout as the weekly review: **SEASON REVIEW** title, toggles for **All leagues** and each league (outlined green/red by season record), and three tabs (remembered, key `seasonTab`):
@@ -268,7 +269,7 @@ How it's built:
 | `fa_check_min` | A recommended starter (defenses too) projected under this, in league scoring after the matchup adjustment, gets a Waivers alert to check free agency. Default is 5. |
 | `kyle_pitts_alert` | `true` turns on the Kyle Pitts joke: the Kyle Pitts Alert!, the week recap's Kyle Pitts notes and the "He's Kyle Pitts Sr." player note. `false` turns all of it off, including notes in recaps already saved (BP-49). Default is true. |
 | `season_review_users` | Sleeper usernames who get the **Season review** right away, any time of year, for testing (BP-42). Currently `["EComte"]`. |
-| `season_review_all` | `true` (on) turns the Season review on for everyone else once any one of their teams is done (its league has a champion in Sleeper's playoff bracket or is marked complete, it missed the playoffs, or it has no bracket game left); it notes leagues still playing and updates as they finish. |
+| `season_review_all` | `true` (on) turns the Season review on for everyone else once any of their leagues reaches its championship week, or any one of their teams is done (its league has a champion in Sleeper's playoff bracket or is marked complete, it missed the playoffs, or it has no bracket game left); it notes leagues still playing and updates as they finish. |
 | `season_review_export` | `true` shows a **Save Current View** button in the season review header: it saves the current view (tab, league, folded sections) as a full-length PNG, through the share sheet on phones or a download on computers. It loads html-to-image 1.11.13 from jsDelivr (pinned with a subresource hash) only when tapped. Set `false` to turn it off. |
 | `super_bowl` / `season_prompt_days` | The Super Bowl date (`2027-02-14` for the 2026 season) and how many days after it the "Your season review is in!" pop-up keeps showing (7). Update the date each season. |
 | `trade_pick_points` | Points a week for a traded, not-yet-used draft pick by round, 1st to 4th: `[8, 4, 2, 1]`. |
