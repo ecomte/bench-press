@@ -176,9 +176,10 @@ dialog.sprompt{width:min(460px,calc(100vw - 24px))}
 .rc .rtitle span{color:var(--accent)}
 .rc .rhint{margin:-2px 0 10px;font-size:13px;color:var(--muted)} .rc .rhint b{color:var(--ink)}
 @media (max-width:520px){.rc .rtitle{font-size:36px}}
-/* season review: five tabs stay on one row on phones */
-@media (max-width:520px){.rc .seg.five{display:flex;flex-wrap:nowrap;align-self:stretch;overflow-x:auto;scrollbar-width:none}.rc .seg.five::-webkit-scrollbar{display:none}
-  .rc .seg.five button{flex:1 1 auto;white-space:nowrap;padding:7px 8px;font-size:12.5px}}
+/* review tabs on phones (E): an even grid, no sideways scrolling. Weekly reviews (4 tabs) 2x2, season review (6 tabs) 3x2 */
+@media (max-width:520px){.rc .seg[role="tablist"]{display:grid;grid-template-columns:repeat(2,1fr);align-self:stretch}
+  .rc .seg.five{grid-template-columns:repeat(3,1fr)}
+  .rc .seg[role="tablist"] button{white-space:nowrap;padding:7px 6px;font-size:12.5px;text-align:center}}
 .allpill{display:inline-block;font:700 10px/18px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);margin-left:8px;vertical-align:1px}
 /* BP-42: week arrows and league toggles inside the review (replaced the per-league recap buttons) */
 .rnav{display:flex;flex-direction:column;gap:8px}
@@ -376,6 +377,7 @@ details.anotes[data-k=notesOpen] .cn{color:var(--info)}
   <section class="tip">
     <p class="tag">Eating W's?</p>
     <p class="sub">This page was built purely out of love and passion for the game. If you feel like showing appreciation, Venmo E at <a href="https://venmo.com/u/EComte" target="_blank" rel="noopener">@EComte</a>.</p>
+    <p class="sub">Send any issues, bugs, or ideas to <a href="mailto:e.comte96@gmail.com">e.comte96@gmail.com</a></p>
   </section>
   <section class="tip" id="subscribe" hidden>
     <p class="tag">Like what you see?</p>
